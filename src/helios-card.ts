@@ -1987,8 +1987,10 @@ export class HeliosCard extends LitElement
         }
         try
         {
+            //Only a deliberate pick is stored: persisting the auto-resolved default (consumption) on a mere period
+            //switch made it come back as a "user pick" on reload, pinning the chart to it for good.
             window.localStorage.setItem(key, JSON.stringify({
-                chartTarget:  this._chartTarget,
+                ...(this._chartTargetExplicit ? { chartTarget: this._chartTarget } : {}),
                 timelineMode: this._timelineMode,
             }));
         }
