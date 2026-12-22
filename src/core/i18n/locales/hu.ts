@@ -100,6 +100,9 @@ export const hu: Translations = {
       batteryChipModeSoc: "Töltöttségi szint",
     sunChipModeIrradiance: "Besugárzás",
     sunChipModePosition: "Nap helyzete",
+    alwaysDaylight: "Mindig nappali fény",
+    alwaysDaylightHint:
+      "A jelenet éjszaka is úgy van megvilágítva, mint fényes nappal. A Nap, az időpontjai és minden érték valós marad.",
     sunChipModeForecast: "Napelem-előrejelzés",
     displayUpdateFrequency: "Grafikon részletessége",
     displayUpdateFrequencyHelp:

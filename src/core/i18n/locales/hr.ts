@@ -100,6 +100,9 @@ export const hr: Translations = {
       batteryChipModeSoc: "Stanje napunjenosti",
     sunChipModeIrradiance: "Ozračenje",
     sunChipModePosition: "Položaj sunca",
+    alwaysDaylight: "Uvijek dnevno svjetlo",
+    alwaysDaylightHint:
+      "Scena ostaje osvijetljena kao usred dana, i noću. Sunce, njegova vremena i sve vrijednosti ostaju stvarni.",
     sunChipModeForecast: "Solarna prognoza",
     displayUpdateFrequency: "Detalji grafa",
     displayUpdateFrequencyHelp:

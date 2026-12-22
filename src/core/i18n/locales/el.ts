@@ -100,6 +100,9 @@ export const el: Translations = {
       batteryChipModeSoc: "Κατάσταση φόρτισης",
     sunChipModeIrradiance: "Ακτινοβολία",
     sunChipModePosition: "Θέση ήλιου",
+    alwaysDaylight: "Πάντα φως ημέρας",
+    alwaysDaylightHint:
+      "Κρατά τη σκηνή φωτισμένη όπως μέρα μεσημέρι, ακόμη και τη νύχτα. Ο ήλιος, οι ώρες του και όλες οι τιμές μένουν αληθινές.",
     sunChipModeForecast: "Ηλιακή πρόβλεψη",
     displayUpdateFrequency: "Λεπτομέρεια γραφήματος",
     displayUpdateFrequencyHelp:

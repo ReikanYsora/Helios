@@ -100,6 +100,9 @@ export const et: Translations = {
       batteryChipModeSoc: "Laetuse tase",
     sunChipModeIrradiance: "Kiirgustugevus",
     sunChipModePosition: "Päikese asend",
+    alwaysDaylight: "Alati päevavalgus",
+    alwaysDaylightHint:
+      "Hoiab stseeni valgustatuna nagu keset päeva, ka öösel. Päike, selle ajad ja kõik väärtused jäävad õigeks.",
     sunChipModeForecast: "Päikeseprognoos",
     displayUpdateFrequency: "Graafiku detailsus",
     displayUpdateFrequencyHelp:

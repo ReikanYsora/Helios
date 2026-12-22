@@ -1361,6 +1361,7 @@ export class HeliosCardEditor extends LitElement
             { value: '2',   label: '2x' }], '1',
         t.editor.sceneZoomHint)}
                 ${this._renderToggle('weather-enabled', t.editor.weatherEnabled, t.editor.weatherEnabledHint, undefined, undefined, true)}
+                ${this._renderToggle('always-daylight', t.editor.alwaysDaylight, t.editor.alwaysDaylightHint)}
                 ${this._renderToggle('auto-hide-ui', t.editor.noUiMode, t.editor.noUiModeHint)}
                 ${this._renderSlider('no-ui-delay', t.editor.noUiDelay, MIN_NO_UI_DELAY_S, MAX_NO_UI_DELAY_S, 1, DEFAULT_NO_UI_DELAY_S, ' s', c['auto-hide-ui'] !== true)}
                 <div class="field-help">${t.editor.noUiDelayHint}</div>

@@ -100,6 +100,9 @@ export const fi: Translations = {
       batteryChipModeSoc: "Varaustaso",
     sunChipModeIrradiance: "Irradianssi",
     sunChipModePosition: "Auringon sijainti",
+    alwaysDaylight: "Aina päivänvalo",
+    alwaysDaylightHint:
+      "Pitää näkymän valaistuna kuin keskipäivällä, myös yöllä. Aurinko, sen ajat ja kaikki arvot pysyvät oikeina.",
     sunChipModeForecast: "Aurinkoennuste",
     displayUpdateFrequency: "Kaavion tarkkuus",
     displayUpdateFrequencyHelp:

@@ -93,6 +93,9 @@ export interface Translations
         sunChipModeIrradiance:       string;
         sunChipModePosition:         string;
         sunChipModeForecast:         string;
+        //Always-daylight switch.
+        alwaysDaylight:              string;
+        alwaysDaylightHint:          string;
         //Battery-chip readout mode (power / state of charge) and its option labels.
         batteryChipMode:             string;
         batteryChipModeHelp:         string;

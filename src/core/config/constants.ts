@@ -180,6 +180,9 @@ export const FALLBACK_HOUSE_HALF_D   = 4;
 //it as the home puts a neighbour's roof under the sun arc. Wide enough that a pin dropped in the garden still
 //matches its own house, narrow enough to never reach across a street.
 export const HOME_MATCH_MAX_M        = 25;
+
+//Sun height the scene is lit from, at the lowest, when 'always-daylight' is on.
+export const DAYLIGHT_ALTITUDE_DEG = 35;
 export const BUILDING_CACHE_TTL_MS   = 30 * DAY_MS;
 //OpenFreeMap vector tiles: the buildings source (footprints + real heights via render_height). Free, no key,
 //CORS-open CDN, gzip-served. The TileJSON gives the versioned tile URL template (the planet snapshot rotates).

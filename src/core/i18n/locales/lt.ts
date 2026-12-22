@@ -100,6 +100,9 @@ export const lt: Translations = {
       batteryChipModeSoc: "Įkrovos lygis",
     sunChipModeIrradiance: "Apšvita",
     sunChipModePosition: "Saulės padėtis",
+    alwaysDaylight: "Visada dienos šviesa",
+    alwaysDaylightHint:
+      "Scena lieka apšviesta kaip vidury dienos, net naktį. Saulė, jos laikai ir visos vertės lieka tikros.",
     sunChipModeForecast: "Saulės prognozė",
     displayUpdateFrequency: "Grafiko detalumas",
     displayUpdateFrequencyHelp:

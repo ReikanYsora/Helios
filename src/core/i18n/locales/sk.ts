@@ -100,6 +100,9 @@ export const sk: Translations = {
       batteryChipModeSoc: "Stav nabitia",
     sunChipModeIrradiance: "Ožiarenie",
     sunChipModePosition: "Poloha slnka",
+    alwaysDaylight: "Vždy denné svetlo",
+    alwaysDaylightHint:
+      "Scéna zostáva osvetlená ako za bieleho dňa, aj v noci. Slnko, jeho časy a všetky hodnoty zostávajú skutočné.",
     sunChipModeForecast: "Solárna predpoveď",
     displayUpdateFrequency: "Detail grafu",
     displayUpdateFrequencyHelp:

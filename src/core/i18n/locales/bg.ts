@@ -100,6 +100,9 @@ export const bg: Translations = {
       batteryChipModeSoc: "Ниво на заряд",
     sunChipModeIrradiance: "Облъчване",
     sunChipModePosition: "Позиция на слънцето",
+    alwaysDaylight: "Винаги дневна светлина",
+    alwaysDaylightHint:
+      "Сцената остава осветена като посред бял ден, дори през нощта. Слънцето, часовете му и всички стойности остават верни.",
     sunChipModeForecast: "Слънчева прогноза",
     displayUpdateFrequency: "Детайлност на графиката",
     displayUpdateFrequencyHelp:

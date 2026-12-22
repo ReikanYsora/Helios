@@ -100,6 +100,9 @@ export const ru: Translations = {
       batteryChipModeSoc: "Уровень заряда",
     sunChipModeIrradiance: "Облучённость",
     sunChipModePosition: "Положение солнца",
+    alwaysDaylight: "Всегда дневной свет",
+    alwaysDaylightHint:
+      "Сцена освещена как днём, даже ночью. Солнце, его время и все значения остаются настоящими.",
     sunChipModeForecast: "Солнечный прогноз",
     displayUpdateFrequency: "Детализация графика",
     displayUpdateFrequencyHelp:

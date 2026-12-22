@@ -100,6 +100,9 @@ export const uk: Translations = {
       batteryChipModeSoc: "Рівень заряду",
     sunChipModeIrradiance: "Опроміненість",
     sunChipModePosition: "Положення сонця",
+    alwaysDaylight: "Завжди денне світло",
+    alwaysDaylightHint:
+      "Сцена освітлена як удень, навіть уночі. Сонце, його час і всі значення залишаються справжніми.",
     sunChipModeForecast: "Сонячний прогноз",
     displayUpdateFrequency: "Деталізація графіка",
     displayUpdateFrequencyHelp:

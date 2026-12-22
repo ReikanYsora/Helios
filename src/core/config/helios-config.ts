@@ -131,6 +131,8 @@ export interface HeliosConfig
     //Scene magnification, one of SCENE_ZOOM_LEVELS (1 = as-is). See sceneZoom().
     'scene-zoom'?:              unknown;
     'sun-chip-mode'?:           unknown;
+    //Light the scene as in full day at any hour. Display only: the sun's place, its times and every value stay true.
+    'always-daylight'?:         unknown;
     'battery-chip-mode'?:       unknown;
     //Per-card cache id. When set, the saved view (mode, filters, camera pose, lock) keys on it instead of the
     //home coordinates, so two cards on the same home keep independent state. Empty = shared per-home cache.
@@ -405,6 +407,11 @@ export function sunChipMode(config: HeliosConfig | undefined): SunChipMode
 {
     const v = config?.['sun-chip-mode'];
     return v === 'position' || v === 'forecast' ? v : 'irradiance';
+}
+
+export function alwaysDaylight(config: HeliosConfig | undefined): boolean
+{
+    return config?.['always-daylight'] === true;
 }
 
 export type BatteryChipMode = 'power' | 'soc';

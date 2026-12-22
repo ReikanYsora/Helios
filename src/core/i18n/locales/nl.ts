@@ -100,6 +100,9 @@ export const nl: Translations = {
       batteryChipModeSoc: "Laadtoestand",
     sunChipModeIrradiance: "Instraling",
     sunChipModePosition: "Zonpositie",
+    alwaysDaylight: "Altijd daglicht",
+    alwaysDaylightHint:
+      "Houdt de scène verlicht als op klaarlichte dag, ook 's nachts. De zon, haar tijden en alle waarden blijven kloppen.",
     sunChipModeForecast: "Zonneprognose",
     displayUpdateFrequency: "Grafiekdetail",
     displayUpdateFrequencyHelp:

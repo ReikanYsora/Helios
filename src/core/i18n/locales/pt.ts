@@ -100,6 +100,9 @@ export const pt: Translations = {
       batteryChipModeSoc: "Estado de carga",
     sunChipModeIrradiance: "Irradiância",
     sunChipModePosition: "Posição do sol",
+    alwaysDaylight: "Sempre de dia",
+    alwaysDaylightHint:
+      "Mantém a cena iluminada como em pleno dia, também à noite. O sol, as suas horas e todos os valores continuam reais.",
     sunChipModeForecast: "Previsão solar",
     displayUpdateFrequency: "Detalhe do gráfico",
     displayUpdateFrequencyHelp:

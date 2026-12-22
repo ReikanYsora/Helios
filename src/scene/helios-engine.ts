@@ -21,7 +21,7 @@ import {
     ARRAY_TILE_W_PX, ARRAY_TILE_L_PX, ARRAY_TILE_LIFT_M, DEG,
     SHARED_FETCH_CACHE_TTL_MS, AUTO_ROTATE_DEG_PER_SEC, AUTO_ROTATE_INACTIVITY_MS,
     BUILDINGS_REFETCH_DELAY_MS, METRES_PER_DEGREE, DAY_MS,
-    RATE_LIMIT_BACKOFF_MS, OTHER_ERROR_BACKOFF_MS} from '../core/config/constants';
+    RATE_LIMIT_BACKOFF_MS, OTHER_ERROR_BACKOFF_MS, DAYLIGHT_ALTITUDE_DEG } from '../core/config/constants';
 import
 {
     type HeliosConfig,
@@ -38,6 +38,7 @@ import
     mapLayerColor,
     mapLayerVisible,
     degradedRender,
+    alwaysDaylight,
 } from '../core/config/helios-config';
 import { isDarkFromCss, cssHex, resolveUiColor } from '../core/format/format';
 import { startOfDay } from '../core/time/timezone';
@@ -1449,7 +1450,9 @@ export class HeliosEngine
 
         const t   = this._selectedTime ?? new Date();
         const sun = getSunPosition(t, this.homeLat, this.homeLon);
-        const { altitude, azimuth } = sun;
+        const { azimuth } = sun;
+        //Always daylight: the light never comes from lower than this. It keeps turning with the real sun.
+        const altitude = alwaysDaylight(this.cfg) ? Math.max(DAYLIGHT_ALTITUDE_DEG, sun.altitude) : sun.altitude;
 
         if (Math.abs(altitude - this._lastAtmosphereAlt) < 1.5)
         {
@@ -2537,6 +2540,7 @@ export class HeliosEngine
         const prevAutoRotateOn = this.cfg['auto-rotate-enabled'] === true;
         const prevCameraLocked = this.isCameraLocked();
         const prevZoom         = sceneZoom(this.cfg);
+        const prevDaylight     = alwaysDaylight(this.cfg);
         this.cfg = { ...cfg };
 
         //Re-arm the auto-rotate rAF loop when the flags transition back to rotation-permitting (the loop
@@ -2596,7 +2600,7 @@ export class HeliosEngine
         const nextShadowOpa = this._shadowOpacity();
         const nextShadowsOn = this._shadowsEnabled();
         this._resolvePalette();
-        if (nextShadowOpa !== prevShadowOpa || nextShadowsOn !== prevShadowsOn)
+        if (nextShadowOpa !== prevShadowOpa || nextShadowsOn !== prevShadowsOn || alwaysDaylight(this.cfg) !== prevDaylight)
         {
             this._lastAtmosphereAlt = -999;
             this._refreshShadowsAndAtmosphere();

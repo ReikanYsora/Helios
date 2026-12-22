@@ -18,13 +18,14 @@ import
     showCost,
     showHorizonLine,
     horizonLineColor,
+    alwaysDaylight,
 } from './core/config/helios-config';
 import { chipSlotColor, chipSlotIcon } from './core/config/chip-appearance';
 import { buildDayProfile, daySlots, type ProfileStrand } from './data/period-totals/day-profile';
 import { buildSunGroundTrack, slotOfMs, type DayCurveInput, type DayStrand, type DayCurvePass, type DayCurveScene, type SunTrackPoint } from './scene/day-curve';
 import { type TimelineMode, TIMELINE_MODES, TIMELINE_MODE_ORDER, modeFetchPeriod, modePastDays, modeFutureDays } from './timeline/timeline-modes';
 import { pickTranslations } from './core/i18n';
-import { DAY_CURVE_SWEEP_MS } from './core/config/constants';
+import { DAY_CURVE_SWEEP_MS, DAYLIGHT_ALTITUDE_DEG } from './core/config/constants';
 import { heliosCardStyles } from './css/helios-card-scene-css';
 import { weatherOverlay, WeatherRain, WeatherSnow, WeatherStorm, weatherLayers, type WxInput } from './scene/weather-fx';
 import { heliosTimelineStyles } from './css/helios-timeline-css';
@@ -350,7 +351,7 @@ export class HeliosCard extends LitElement
             precip:      this._precip,
             snowfall:    this._snowfall,
             code:        this._weatherCode,
-            sunAltitude: sun ? sun.altitude : 45,
+            sunAltitude: alwaysDaylight(this.config) ? Math.max(DAYLIGHT_ALTITUDE_DEG, sun?.altitude ?? 0) : sun ? sun.altitude : 45,
         };
     }
     @state() _chartSeries: {

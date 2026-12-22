@@ -100,6 +100,9 @@ export const lv: Translations = {
       batteryChipModeSoc: "Uzlādes līmenis",
     sunChipModeIrradiance: "Apstarojums",
     sunChipModePosition: "Saules stāvoklis",
+    alwaysDaylight: "Vienmēr dienasgaisma",
+    alwaysDaylightHint:
+      "Aina paliek izgaismota kā dienas vidū, arī naktī. Saule, tās laiki un visas vērtības paliek patiesas.",
     sunChipModeForecast: "Saules prognoze",
     displayUpdateFrequency: "Grafika detalizācija",
     displayUpdateFrequencyHelp:

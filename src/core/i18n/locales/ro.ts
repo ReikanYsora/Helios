@@ -100,6 +100,9 @@ export const ro: Translations = {
       batteryChipModeSoc: "Stare de încărcare",
     sunChipModeIrradiance: "Iradianta",
     sunChipModePosition: "Pozitia soarelui",
+    alwaysDaylight: "Mereu lumina zilei",
+    alwaysDaylightHint:
+      "Pastreaza scena luminata ca in plina zi, si noaptea. Soarele, orele lui si toate valorile raman reale.",
     sunChipModeForecast: "Prognoza solara",
     displayUpdateFrequency: "Detaliul graficului",
     displayUpdateFrequencyHelp:

@@ -111,6 +111,7 @@ The card paints the real weather over the scene (see the README). Everything her
 | Key | Type | Default | Description |
 |---|---|---|---|
 | `weather-enabled` | boolean | `true` | Master toggle for the "Your real sky" overlay (sun glow, cloud grade, rain / snow / thunderstorm). |
+| `always-daylight` | boolean | `false` | Light the scene as in full day at any hour. Display only: the sun's place, its times and every value stay true. |
 | `show-temperature` | boolean | `true` | Show the outdoor temperature chip. |
 | `show-humidity` | boolean | `true` | Show the outdoor humidity chip. |
 | `show-cost` | boolean | `true` | Show the cost chip (only ever visible when the Energy dashboard tracks a price). |

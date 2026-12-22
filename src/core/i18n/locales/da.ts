@@ -100,6 +100,9 @@ export const da: Translations = {
       batteryChipModeSoc: "Ladningstilstand",
     sunChipModeIrradiance: "Irradians",
     sunChipModePosition: "Solens position",
+    alwaysDaylight: "Altid dagslys",
+    alwaysDaylightHint:
+      "Holder scenen oplyst som midt på dagen, også om natten. Solen, dens tider og alle værdier forbliver korrekte.",
     sunChipModeForecast: "Solprognose",
     displayUpdateFrequency: "Grafdetaljer",
     displayUpdateFrequencyHelp:

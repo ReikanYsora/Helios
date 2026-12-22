@@ -100,6 +100,9 @@ export const isLocale: Translations = {
       batteryChipModeSoc: "Hleðslustaða",
     sunChipModeIrradiance: "Sólgeislun",
     sunChipModePosition: "Staða sólar",
+    alwaysDaylight: "Alltaf dagsbirta",
+    alwaysDaylightHint:
+      "Heldur senunni upplýstri eins og um hábjartan dag, líka á nóttunni. Sólin, tímar hennar og öll gildi haldast rétt.",
     sunChipModeForecast: "Sólarspá",
     displayUpdateFrequency: "Nákvæmni grafs",
     displayUpdateFrequencyHelp:
