@@ -1237,7 +1237,7 @@ export class HeliosCardEditor extends LitElement
                 <ha-selector
                     class="chip-picker"
                     .hass=${this.hass}
-                    .selector=${{ icon: {} }}
+                    .selector=${{ icon: { placeholder: 'mdi:tag-outline' } }}
                     .value=${monitoringGroupIcon(this._cfg, g) || undefined}
                     data-group=${String(g)}
                     @value-changed=${this._onGroupIconChanged}
@@ -1493,13 +1493,13 @@ export class HeliosCardEditor extends LitElement
                 ${this._renderSlider('building-cluster-radius', t.editor.buildingClusterRadius, 0, 100, 1, DEFAULT_BUILDING_CLUSTER_RADIUS_M, ' m')}
                 <div class="hint">${t.editor.buildingClusterRadiusHelp}</div>
                 <div class="hint">${t.editor.pickBuildingsHint}</div>
-                ${this._renderActionButton({
+                <div class="pick-buildings">${this._renderActionButton({
         icon: this._pickingBuildings ? 'mdi:check' : 'mdi:cursor-default-click-outline',
         label: this._pickingBuildings ? t.editor.pickBuildingsDone : t.editor.pickBuildings,
         color: 'var(--primary-color, #03a9f4)',
         onClick: this._onPickBuildingsClick,
         filled: this._pickingBuildings,
-    })}
+    })}</div>
                 ${this._renderSlider('building-opacity', t.editor.buildingOpacity, 0, 1, 0.05, DEFAULT_BUILDING_OPACITY)}
                 <div class="hint">${t.editor.buildingsHint}</div>
                 ${this._renderColorPicker('building-color', t.editor.buildingColor, t.editor.buildingColorHelp, 'grey')}

@@ -319,6 +319,12 @@ export const editorStyles = css`
         cursor: pointer;
         margin-top: 8px;
     }
+    .pick-buildings
+    {
+        display: flex;
+        justify-content: flex-end;
+        margin: 4px 0 16px;
+    }
     .action-btn ha-icon
     {
         --mdc-icon-size: 18px;
@@ -545,6 +551,12 @@ export const editorStyles = css`
         transition: border-color 0.12s, background 0.12s;
     }
     /*  The pool of ungrouped devices spans the full width under the four group zones. */
+    /*Two pickers side by side do not fit half the editor: the icon field shows no icon and the swatch is cut in two.*/
+    .group-zone .chip-body
+    {
+        flex-direction: column;
+        align-items: stretch;
+    }
     .group-zone.group-zone-none
     {
         margin-top: 8px;
@@ -656,6 +668,11 @@ export const editorStyles = css`
         flex: 1 1 0;
         min-width: 0;
         width: 0;
+    }
+    .group-zone .chip-body .chip-picker
+    {
+        flex: 0 0 auto;
+        width: 100%;
     }
     .device-empty
     {
