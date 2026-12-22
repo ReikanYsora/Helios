@@ -296,13 +296,14 @@ function buildMetrics(host: DetailHost, target: ChartTarget): DetailMetric[]
         const discharged = dirTotal('discharge');
         const charged    = dirTotal('charge');
         const rows: DetailMetric[] = [
-            { icon: chipSlotIcon(host.config, 'batteryCharge', 'mdi:battery-arrow-down'), value: energy(charged) },
-            { icon: chipSlotIcon(host.config, 'batteryDischarge', 'mdi:battery-arrow-up'),   value: energy(discharged) },
+            { icon: chipSlotIcon(host.config, 'batteryCharge', 'mdi:battery-arrow-up'), value: energy(charged) },
+            { icon: chipSlotIcon(host.config, 'batteryDischarge', 'mdi:battery-arrow-down'), value: energy(discharged) },
         ];
 
         //Third line: the AVERAGE state of charge over the window. Marked with the same Ø mean glyph the SoC
         //detail panel uses, so it never reads as the live level.
-        const soc = socStats(buildPeriodData(host, 'battery-soc'));
+        //Only where a level was read: with no history the aggregation answers zeros, and the panel showed an empty battery.
+        const soc = host._batterySocHistory?.values.some((v) => isFinite(v)) ? socStats(buildPeriodData(host, 'battery-soc')) : null;
         if (soc)
         {
             rows.push({ glyph: 'Ø', value: `${Math.round(soc.avg)} %` });

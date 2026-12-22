@@ -389,7 +389,7 @@ export function renderTimelineHoverTooltip(host: ChartHost): TemplateResult | ty
                     ${socBankVals.map((v, i) => isFinite(v) ? html`
                         <div class="tb-hover-tooltip-row">
                             <ha-icon class="tb-hover-tooltip-icon" style="color:${socBeamColor}" icon="mdi:battery"></ha-icon>
-                            <span class="tb-hover-tooltip-name">${host._energyDefaults?.batteryNames?.[i] || `${socLabel}${socBankVals.length > 1 ? ` ${i + 1}` : ''}`}</span>
+                            <span class="tb-hover-tooltip-name">${host._energyDefaults?.batterySocNames?.[i] || `${socLabel}${socBankVals.length > 1 ? ` ${i + 1}` : ''}`}</span>
                             <span class="tb-hover-tooltip-value">${Math.round(Math.max(0, Math.min(100, v)))} %</span>
                         </div>
                     ` : nothing)}

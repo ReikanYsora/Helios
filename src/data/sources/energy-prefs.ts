@@ -64,6 +64,8 @@ export interface EnergyDefaults
     //Per-source battery names (the Energy dashboard `name` field, in source order; '' when unset). Drives the
     //battery detail chart's per-bank labels so a multi-bank install reads its own names, not "Battery N".
     batteryNames:           string[];
+    //The same names for the batteries that report a level, parallel to batteryStatSocs.
+    batterySocNames:        string[];
     //Individual devices from the dashboard's per-device tracking (`device_consumption`), in dashboard order. NOT part
     //of the source flows above (they are sub-measurements of the home load), kept separately for the monitoring
     //groups so summing them never touches the solar/grid/battery identity.
@@ -133,6 +135,7 @@ export function freshEnergyDefaults(): EnergyDefaults
         gridName:               '',
         batteryName:            '',
         batteryNames:           [],
+        batterySocNames:        [],
         devices:                [],
     };
 }
@@ -550,6 +553,7 @@ export function parseEnergyPrefs(prefs: {
             if (soc)
             {
                 out.batteryStatSocs.push(soc);
+                out.batterySocNames.push(battName);
             }
             //Battery live power: prefer the `power_config` rate slots; a source with none falls back to its
             //top-level `stat_rate` (the common HA battery config, a net-power sensor). Only a source with NEITHER

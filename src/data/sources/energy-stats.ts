@@ -272,6 +272,26 @@ function smoothCoarseReports(sums: number[], hit: boolean[]): void
 }
 
 
+//How far the measurements reach: the latest end of any committed bucket, never past now. The recorder closes a bucket
+//some minutes after the fact, so "until now" and "until the last reading" are different instants, and everything
+//between the two is unknown rather than zero. Now itself when nothing has been fetched.
+export function measuredEndMs(series: readonly (ChangeBucket[] | null | undefined)[], nowMs: number): number
+{
+    let end = -Infinity;
+    for (const buckets of series)
+    {
+        for (const b of buckets ?? [])
+        {
+            if (b.startMs < nowMs && b.endMs > end)
+            {
+                end = b.endMs;
+            }
+        }
+    }
+    return Number.isFinite(end) ? Math.min(end, nowMs) : nowMs;
+}
+
+
 //Project a change series onto the unified-store bucket grid as average watts: per store bucket, sum the kWh of every
 //source bucket starting inside it, then W = kWh * 1000 / bucket-duration-hours. Store buckets are always >= the
 //source period, so each contains whole source buckets and the conversion is exact. A coarse-reporting meter is then
@@ -313,6 +333,11 @@ export function changeSeriesToWatts(
     }
     smoothCoarseReports(sums, hit);
     const stepH = stepMs / HOUR_MS;
+    //The bucket the readings stop in holds only what the recorder has committed so far. Spread over its whole length
+    //that reads as the power halving, then diving to nothing, right where the eye is (issue #457): it is averaged over
+    //the part really measured instead. Energy consumers walk that same part (UnifiedDataStore.measuredEndMs).
+    const measuredEnd = measuredEndMs([buckets], nowMs);
+    const endIdx      = Math.floor((measuredEnd - storeStartMs) / stepMs);
     for (let i = 0; i < bucketsTotal; i++)
     {
         if (!hit[i])
@@ -321,7 +346,8 @@ export function changeSeriesToWatts(
         }
         //Negative net (battery discharge, or a small negative recorder change) is preserved; the caller floors if
         //needed (production/grid at zero, battery keeps the sign).
-        out[i] = (sums[i] * 1000) / stepH;
+        const doneMs = i === endIdx ? measuredEnd - (storeStartMs + i * stepMs) : stepMs;
+        out[i] = (sums[i] * 1000) / (doneMs > 0 && doneMs < stepMs ? doneMs / HOUR_MS : stepH);
     }
     return out;
 }

@@ -441,3 +441,21 @@ describe('live power is stated once, never summed across shapes', () =>
         expect(out.solarStatRates).toEqual(['sensor.pv_power']);
     });
 });
+
+describe('battery names', () =>
+{
+    it('name the batteries that report a level, in the order the levels are read', () =>
+    {
+        //Issue #467: the first battery has no level sensor, so its name slid onto the second one's level.
+        const out = parseEnergyPrefs({
+            energy_sources: [
+                { type: 'battery', name: 'Garage', stat_energy_from: 'sensor.g_out', stat_energy_to: 'sensor.g_in' },
+                { type: 'battery', name: 'Victron', stat_energy_from: 'sensor.v_out', stat_energy_to: 'sensor.v_in', stat_soc: 'sensor.z_soc' },
+                { type: 'battery', name: 'SMA', stat_energy_from: 'sensor.s_out', stat_energy_to: 'sensor.s_in', stat_soc: 'sensor.a_soc' },
+            ],
+        } as any);
+        expect(out.batteryStatSocs).toEqual(['sensor.z_soc', 'sensor.a_soc']);
+        expect(out.batterySocNames).toEqual(['Victron', 'SMA']);
+        expect(out.batteryNames).toEqual(['Garage', 'Victron', 'SMA']);
+    });
+});

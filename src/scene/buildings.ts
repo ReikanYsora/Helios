@@ -97,6 +97,7 @@ export interface RawBuilding
     centerY:    number;         //centroid north
     distanceM:  number;         //distance from the home to the footprint (0 if it contains the home)
     osmHeightM: number | null;  //raw uncapped OSM render height (m), null when untagged
+    holes?:     Point[][];      //courtyards, open rings; absent when there are none
 }
 
 //Shoelace signed area: positive for a counter-clockwise ring. Shared by every winding-normalisation pass below,
@@ -138,7 +139,7 @@ function distanceToHome(polygon: Point[]): number
 //tag so entries written by an older cached-geometry format are never mixed in.
 function cacheKey(lat: number, lng: number): string
 {
-    return `helios-bld3:${lat.toFixed(4)}:${lng.toFixed(4)}`;
+    return `helios-bld4:${lat.toFixed(4)}:${lng.toFixed(4)}`;
 }
 
 
@@ -182,7 +183,9 @@ export function parseOfmBuildings(
     //still gets the exact distance test below.
     const centroidCutoff = radiusM + 250;
 
-    for (const { lonLat, heightM } of rings)
+    const toMetres = (ring: [number, number][]): Point[] => ring.map(([lon, la]) => [(lon - lng) * perLon, (la - lat) * perLat]);
+
+    for (const { lonLat, heightM, holes } of rings)
     {
         let cx0 = 0;
         let cy0 = 0;
@@ -196,10 +199,7 @@ export function parseOfmBuildings(
             continue;
         }
 
-        const footprint: Point[] = lonLat.map(([lon, la]) => [
-            (lon - lng) * perLon,
-            (la - lat) * perLat,
-        ]);
+        const footprint = toMetres(lonLat);
 
         //Vector-tile rings are already open, but a source may still repeat the first vertex; drop a closing vertex
         //that matches on BOTH axes so the painter never draws a degenerate wall looping back to the start.
@@ -253,6 +253,7 @@ export function parseOfmBuildings(
             centerY,
             distanceM,
             osmHeightM: heightM,
+            ...(holes ? { holes: holes.map(toMetres) } : {}),
         });
     }
 
@@ -393,7 +394,7 @@ function mergeSameHeight(list: Building[]): Building[]
         let merged: number[][][][];
         try
         {
-            const polys = group.map((b) => [[...b.footprint, b.footprint[0]] as [number, number][]]);
+            const polys = group.map((b) => [b.footprint, ...(b.holes ?? [])].map((r) => [...r, r[0]] as [number, number][]));
             merged = polygonClipping.union(polys[0], ...polys.slice(1)) as unknown as number[][][][];
         }
         catch (_)
@@ -477,6 +478,7 @@ export function interpretBuildings(
         isHome:    false,
         centerX:   b.centerX,
         centerY:   b.centerY,
+        holes:     b.holes,
     }));
 
     //The nearest footprint is the home only if it is near enough to BE the home. distanceM is 0 when the

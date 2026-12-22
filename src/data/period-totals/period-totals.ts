@@ -90,7 +90,8 @@ export function binSlotSum(store: UnifiedDataStore, series: (number | null)[], s
 {
     const sum   = new Array<number>(slots).fill(0);
     const stepH = store.stepMs / HOUR_MS;
-    forEachBucketSlot(store, slots, win, undefined, (i, slot, segMs) =>
+    //Up to the last reading: past it a series only carries its last value forward, which is a line, not an energy.
+    forEachBucketSlot(store, slots, win, store.measuredEndMs, (i, slot, segMs) =>
     {
         const v = series[i];
         if (v === null || !isFinite(v))
@@ -135,9 +136,9 @@ export function buildPeriodData(host: PeriodHost, target: ChartTarget, win?: Per
         //Per-source energy (kWh) SUMMED by hour-of-day: each bucket's power * its hours, SPREAD across the slots
         //it covers, so a coarse store fills every slot instead of one (as in binSlotSum).
         const wsum = ids.map(() => new Array<number>(slots).fill(0));
-        //Clamped at now: a bucket the sun has not reached yet holds no production, and reading it as zero would
-        //drag the day's total down with a measurement of nothing.
-        forEachBucketSlot(store, slots, win, nowMs, (i, slot, segMs) =>
+        //Clamped at the last reading: what comes after it is not measured yet, and reading it as zero would drag the
+        //day's total down with a measurement of nothing.
+        forEachBucketSlot(store, slots, win, store.measuredEndMs, (i, slot, segMs) =>
         {
             for (let s = 0; s < ids.length; s++)
             {

@@ -67,7 +67,7 @@ function forecastKw(host: PeriodHost, slots: number, win: PeriodWindow, nowMs: n
         //Only the part of the day still ahead: before now the meters have the answer, and a prediction of the past
         //is not a reading of it.
         const tMid = store.storeStartMs + (i + 0.5) * store.stepMs;
-        if (tMid <= nowMs)
+        if (tMid <= Math.min(nowMs, store.measuredEndMs))
         {
             return;
         }
@@ -100,9 +100,9 @@ function coverageHours(host: PeriodHost, nowMs: number, slots: number, win: Peri
     {
         return cov;
     }
-    //Clamped at now: buckets beyond it never happened, and that is what leaves today's later slots with nothing,
-    //which is what lets a strand stop there instead of lying flat along the ground to midnight.
-    forEachBucketSlot(store, slots, win, nowMs, (_i, slot, segMs) =>
+    //Clamped at the last reading: nothing beyond it is known, and that is what leaves today's later slots with nothing,
+    //which is what lets a strand stop there, at the height it had, instead of diving to the ground at now.
+    forEachBucketSlot(store, slots, win, Math.min(nowMs, store.measuredEndMs), (_i, slot, segMs) =>
     {
         cov[slot] += segMs / HOUR_MS;
     });

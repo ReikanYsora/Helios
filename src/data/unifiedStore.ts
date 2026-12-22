@@ -17,7 +17,7 @@
 
 import type { HeliosConfig } from '../core/config/helios-config';
 import type { ChartSeries } from '../charts/charts';
-import { changeSeriesToWatts, type ChangeBucket } from './sources/energy-stats';
+import { changeSeriesToWatts, measuredEndMs, type ChangeBucket } from './sources/energy-stats';
 import { forecastWattsAt, forecastAverageWatts, type SolarForecastPoint } from './energy-forecast';
 import { modeBucketsPerHour, type TimelineMode } from '../timeline/timeline-modes';
 import { HOUR_MS, DAY_MS } from '../core/config/constants';
@@ -46,6 +46,8 @@ export interface UnifiedDataStore
     stepMs:         number;
     //Build timestamp + data-version hash so consumers can detect "same store as last frame" without comparing series.
     builtAtMs:    number;
+    //Where the recorder's readings stop, at or before builtAtMs. Sums of energy and the drawn curves end here.
+    measuredEndMs: number;
     dataVersion:  string;
 
     irradiance:   (number | null)[];   //W/m2, weather model interpolated hourly
@@ -445,6 +447,10 @@ export function buildUnifiedStore(host: UnifiedStoreHost): UnifiedDataStore
         bucketsTotal,
         stepMs,
         builtAtMs:   nowMs,
+        measuredEndMs: measuredEndMs([
+            host._pvChangeSeries, host._gridImportChangeSeries, host._gridExportChangeSeries,
+            host._batteryChargeChangeSeries, host._batteryDischargeChangeSeries,
+        ], nowMs),
         dataVersion: computeDataVersion(host),
         irradiance,
         temperature,

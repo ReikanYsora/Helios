@@ -7,6 +7,7 @@ import {
     extractPerEntity,
     sumChangeForDay,
     changeSeriesToWatts,
+    measuredEndMs,
     wattsAtFromChangeSeries,
 } from '../src/data/sources/energy-stats';
 import { HOUR_MS, DAY_MS, COARSE_PROBE_MS } from '../src/core/config/constants';
@@ -124,6 +125,20 @@ describe('changeSeriesToWatts', () =>
         const buckets = [bucket(-1, 5), bucket(0, 1), bucket(2, 9)];
         const out     = changeSeriesToWatts(buckets, 0, HOUR_MS, 3, 2 * HOUR_MS); //now at bucket 2 start
         expect(out).toEqual([1000, null, null]);
+    });
+
+    it('averages the bucket being lived through over its measured part, not its whole length', () =>
+    {
+        //Issue #457: ten-minute buckets, steady 2160 W, the recorder five minutes into the last one and now at eight.
+        const MIN  = 60_000;
+        const five = (i: number): Bucket => ({ startMs: i * 5 * MIN, endMs: (i + 1) * 5 * MIN, kwh: 0.18 });
+        const now  = 28 * MIN;
+        const all  = [0, 1, 2, 3, 4].map(five);
+        const out  = changeSeriesToWatts(all, 0, 10 * MIN, 6, now);
+        expect(out.slice(0, 3).map((v) => Math.round(v!))).toEqual([2160, 2160, 2160]);
+        expect(out.slice(3)).toEqual([null, null, null]);
+        expect(measuredEndMs([null, all], now)).toBe(25 * MIN);
+        expect(measuredEndMs([null, []], now)).toBe(now);
     });
 
     it('rejects a reset/rollover spike above the outlier cap', () =>

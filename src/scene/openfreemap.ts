@@ -15,6 +15,7 @@ export interface OfmRing
 {
     lonLat:  [number, number][];
     heightM: number | null;
+    holes?:  [number, number][][]; //courtyards, absent when the building has none
 }
 
 
@@ -179,19 +180,33 @@ export async function fetchOfmBuildingRings(
                     for (const feature of layer.features)
                     {
                         const heightM = ringHeight(feature.tags);
+                        //The building an interior ring belongs to: the exterior ring before it, null when that one was
+                        //not kept.
+                        let current: OfmRing | null = null;
+                        const toLonLat = (ring: number[][]): [number, number][] => ring.map(([px, py]) =>
+                        {
+                            const ll = tilePixelToLonLat(tx, ty, px, py, layer.extent, z);
+                            return [ll.lon, ll.lat];
+                        });
                         for (const ring of feature.rings)
                         {
                             if (ring.length < 3)
                             {
                                 continue;
                             }
-                            //Keep exterior rings only. Per the MVT spec, an exterior ring has a positive tile-space
-                            //signed area and an interior ring (a courtyard/atrium hole) a negative one; drawing the
-                            //holes as prisms would litter the scene with phantom buildings.
-                            if (ringSignedArea(ring) <= 0)
+                            //Per the MVT spec, an exterior ring has a positive tile-space signed area; the interior
+                            //rings (courtyards) that follow it have a negative one. They are holes in that building,
+                            //never buildings of their own.
+                            const area = ringSignedArea(ring);
+                            if (area <= 0)
                             {
+                                if (area < 0 && current)
+                                {
+                                    (current.holes ??= []).push(toLonLat(ring));
+                                }
                                 continue;
                             }
+                            current = null;
                             //Tile ownership: every tile repeats its neighbours' geometry inside a ~37 m buffer, so
                             //one building arrives from up to four tiles, whole from the one it sits in and clipped by
                             //the others. Keeping them all stacks coincident prisms (no valid painter order: flicker,
@@ -202,14 +217,8 @@ export async function fetchOfmBuildingRings(
                             {
                                 continue;
                             }
-                            rings.push({
-                                lonLat:  ring.map(([px, py]) =>
-                                {
-                                    const ll = tilePixelToLonLat(tx, ty, px, py, layer.extent, z);
-                                    return [ll.lon, ll.lat];
-                                }),
-                                heightM,
-                            });
+                            current = { lonLat: toLonLat(ring), heightM };
+                            rings.push(current);
                         }
                     }
                 }

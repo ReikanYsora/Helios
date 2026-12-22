@@ -247,7 +247,8 @@ export function refreshBattery(host: BatteryHost): void
     const ltsStart     = visibleStart < rawStart ? visibleStart : rawStart;
     const keyEnd       = Math.floor(host._timeRange.end.getTime() / BATTERY_CACHE_TTL_MS) * BATTERY_CACHE_TTL_MS;
     const rangeKey       = `${ltsStart.getTime()}|${rawStart.getTime()}|${keyEnd}`;
-    //Fetch key carries every wired SoC entity (sorted) so adding/removing a bank flips the key and invalidates the snapshot.
+    //Fetched in the dashboard's own order, which is the one the per-bank names are read in: sorted, two batteries showed
+    //each other's level. Fetch key carries every wired SoC entity (sorted) so adding/removing a bank flips the key and invalidates the snapshot.
     const sortedSoc      = [...socEntities].sort();
     const fetchKey       = `${sortedSoc.join(',')}@${rangeKey}`;
     if (fetchKey === host._batteryFetchKey)
@@ -260,7 +261,7 @@ export function refreshBattery(host: BatteryHost): void
     //fetch the pure fetcher restores the last-good durable series instead of blanking; @state assignment triggers render.
     const durableKey = `bsoc:${host._storeFetchPeriod}|${sortedSoc.join(',')}`;
     host._batteryFetching = true;
-    void _batteryCache.get(fetchKey, () => fetchBatterySoc(host.hass, sortedSoc, ltsStart, rawStart, host._timeRange!.end, host._storeFetchPeriod, durableKey))
+    void _batteryCache.get(fetchKey, () => fetchBatterySoc(host.hass, socEntities, ltsStart, rawStart, host._timeRange!.end, host._storeFetchPeriod, durableKey))
         .then(res =>
         {
             host._batterySocHistory        = res?.merged  ?? { times: [], values: [] };
