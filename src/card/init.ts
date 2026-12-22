@@ -438,17 +438,9 @@ function wireEngineCallbacks(host: InitHost): void
             {
                 refreshHud(host);
             }
-            //In the editor preview, publish the live camera pose so the editor's "use current view" helper can
-            //capture the framed angle into the config. Composed + bubbling so it reaches the editor element.
             if (host.preview)
             {
-                const pose = host._engine?.getCameraPose();
-                if (pose)
-                {
-                    (host as unknown as HTMLElement).dispatchEvent(
-                        new CustomEvent('helios-camera-pose', { detail: pose, bubbles: true, composed: true }));
-                }
-                //And whether the map actually had a house at the home point. Sent only when the answer changes,
+                //Tell the editor whether the map actually had a house at the home point. Sent only when the answer changes,
                 //because this rides a frame callback and the editor only needs to know on the way in and out.
                 const missing = host._engine?.homeIsPlaceholder() ?? null;
                 if (missing !== null && missing !== lastHomeMissing)

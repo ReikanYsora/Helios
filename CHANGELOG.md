@@ -47,7 +47,8 @@ for. Nothing changes on a card you have already set up: every new option is off 
 - The sun is where it really is. The formula left it up to one degree too low in spring and autumn, which tilted the arc and
   lengthened the shadows, and moved sunrise by a few minutes.
 - The hours under the timeline follow the 12 or 24 hour choice of your profile, as the rest of the card did.
-- Locking the camera from the editor keeps the view of the preview you were turning (#456, by @DO6DD).
+- Locking the camera from the editor keeps the view of the card you are editing (#456, by @DO6DD), whether you turned it or
+  not, and whatever other Helios cards the dashboard holds.
 
 ---
 

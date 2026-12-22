@@ -57,13 +57,10 @@ import { subscribeEnergyPrefs, unsubscribeEnergyPrefs, EMPTY_ENERGY_DEFAULTS, ty
 import { createGridGuard, refreshGridGuard, type GridGuardState, type GridGuardHost } from '../data/sources/grid-guard';
 import { batteryLiveIsBucketSourced } from '../data/sources/battery';
 import type { HeliosEngine } from '../scene/helios-engine';
+import { ownPreview, type PreviewCard } from './own-preview';
 
 
-type CameraPreviewElement = HTMLElement & {
-    preview?: boolean;
-    config?: HeliosConfig;
-    _engine?: HeliosEngine;
-};
+type CameraPreviewElement = PreviewCard & { _engine?: HeliosEngine };
 
 
 // Visual editor exposing every config option through native HA form controls.
@@ -90,9 +87,7 @@ export class HeliosCardEditor extends LitElement
     private static readonly RESET_FEEDBACK_MS = 2000;
     private _sliderDebounce = new Map<string, number>();
 
-    //Latest camera pose published by the live preview (helios-camera-pose event). Captured into the config when
-    //the user turns on the camera lock. Null until the preview has published a pose (fires on init + every move).
-    private _livePose: { bearing: number; pitch: number } | null = null;
+    //The preview last pressed. Which one to read is ownPreview()'s call.
     private _activeCameraPreview: CameraPreviewElement | null = null;
     //While on, a tap on a building of the preview adds it to the home or takes it out.
     @state() private _pickingBuildings = false;
@@ -107,28 +102,19 @@ export class HeliosCardEditor extends LitElement
     private readonly _onHomeBuilding = (e: Event): void =>
     {
         const d = (e as CustomEvent).detail;
-        if (!d || typeof d.missing !== 'boolean')
+        const from = e.composedPath()[0] as PreviewCard | undefined;
+        if (!d || typeof d.missing !== 'boolean' || !from || ownPreview(this, this._cfg as Record<string, unknown>, from) !== from)
         {
             return;
         }
         this._homeMissing = d.missing;
     };
 
-    private readonly _onCameraPose = (e: Event): void =>
-    {
-        const d = (e as CustomEvent).detail;
-        if (!d || typeof d.bearing !== 'number' || typeof d.pitch !== 'number')
-        {
-            return;
-        }
-        this._livePose = { bearing: d.bearing, pitch: d.pitch };
-    };
     private readonly _onPreviewPointerDown = (e: PointerEvent): void =>
     {
         const card = e.composedPath().find((node): node is CameraPreviewElement =>
             node instanceof HTMLElement && node.localName === 'helios-card');
-        if (card && card.preview === true
-            && (!this._cfg['cache-id'] || card.config?.['cache-id'] === this._cfg['cache-id']))
+        if (card && ownPreview(this, this._cfg as Record<string, unknown>, card) === card)
         {
             this._activeCameraPreview = card;
             this._pickStart = this._pickingBuildings ? { x: e.clientX, y: e.clientY } : null;
@@ -175,10 +161,8 @@ export class HeliosCardEditor extends LitElement
     };
     private _activeCameraPose(): { bearing: number; pitch: number } | null
     {
-        const card = this._activeCameraPreview;
-        if (!card || !card.isConnected || card.preview !== true
-            || (this._cfg['cache-id'] && card.config?.['cache-id'] !== this._cfg['cache-id'])
-            || !card._engine?.getCameraPose)
+        const card = ownPreview(this, this._cfg as Record<string, unknown>, this._activeCameraPreview) as CameraPreviewElement | null;
+        if (!card?._engine?.getCameraPose)
         {
             return null;
         }
@@ -188,7 +172,7 @@ export class HeliosCardEditor extends LitElement
     //to every device/browser (the drag-set pose otherwise lives only in per-device localStorage). One write.
     private _lockCameraToCurrentView(): void
     {
-        const pose = this._activeCameraPose() ?? this._livePose;
+        const pose = this._activeCameraPose();
         const next = { ...this._cfg } as Record<string, unknown>;
         next['camera-locked'] = true;
         if (pose)
@@ -202,7 +186,6 @@ export class HeliosCardEditor extends LitElement
     public disconnectedCallback(): void
     {
         super.disconnectedCallback();
-        window.removeEventListener('helios-camera-pose', this._onCameraPose);
         window.removeEventListener('helios-home-building', this._onHomeBuilding);
         window.removeEventListener('pointerdown', this._onPreviewPointerDown, true);
         window.removeEventListener('pointerup', this._onPreviewPointerUp, true);
@@ -292,7 +275,6 @@ export class HeliosCardEditor extends LitElement
     public connectedCallback(): void
     {
         super.connectedCallback();
-        window.addEventListener('helios-camera-pose', this._onCameraPose);
         window.addEventListener('helios-home-building', this._onHomeBuilding);
         window.addEventListener('pointerdown', this._onPreviewPointerDown, true);
         window.addEventListener('pointerup', this._onPreviewPointerUp, true);
