@@ -57,16 +57,19 @@ export function displayTimeZone(): string | undefined
     return _showServerTime ? _tz : undefined;
 }
 
-//A date whose UTC fields read as the home's wall clock, and back. The way back asks for the offset where it lands, so a
-//day that changes the clock keeps its real length.
+//A date whose UTC fields read as the home's wall clock, and back. Two offsets can answer around a clock change, the one
+//before and the one after: a time that happens twice is its first occurrence, and one that never happens (midnight,
+//where the clocks go forward at midnight: Santiago, Cairo, Beirut) is the first instant that follows the gap.
 function toWall(d: Date): Date
 {
     return new Date(d.getTime() + offsetMs(d.getTime()));
 }
-function fromWall(wall: Date, near: Date): Date
+function fromWall(wall: Date): Date
 {
-    const guess = wall.getTime() - offsetMs(near.getTime());
-    return new Date(wall.getTime() - offsetMs(guess));
+    const w      = wall.getTime();
+    const either = [w - offsetMs(w - DAY_MS), w - offsetMs(w + DAY_MS)];
+    const real   = either.filter((t) => t + offsetMs(t) === w);
+    return new Date(real.length > 0 ? Math.min(...real) : Math.max(...either));
 }
 
 //Calendar arithmetic on the clock the user reads. Everything in the card that cuts, counts or names days goes through
@@ -81,20 +84,24 @@ export function startOfDay(d: Date): Date
     }
     const w = toWall(d);
     w.setUTCHours(0, 0, 0, 0);
-    return fromWall(w, d);
+    return fromWall(w);
 }
 
+//From the start of a day to the start of another, even when one of them does not start at midnight.
 export function addDays(d: Date, n: number): Date
 {
+    let r = new Date(d);
     if (displayTimeZone() === undefined)
     {
-        const r = new Date(d);
         r.setDate(r.getDate() + n);
-        return r;
     }
-    const w = toWall(d);
-    w.setUTCDate(w.getUTCDate() + n);
-    return fromWall(w, d);
+    else
+    {
+        const w = toWall(d);
+        w.setUTCDate(w.getUTCDate() + n);
+        r = fromWall(w);
+    }
+    return startOfDay(d).getTime() === d.getTime() ? startOfDay(r) : r;
 }
 
 export function addMonths(d: Date, n: number): Date
@@ -107,7 +114,7 @@ export function addMonths(d: Date, n: number): Date
     }
     const w = toWall(d);
     w.setUTCMonth(w.getUTCMonth() + n);
-    return fromWall(w, d);
+    return fromWall(w);
 }
 
 //Monday = 0 .. Sunday = 6.

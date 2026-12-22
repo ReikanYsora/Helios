@@ -4,6 +4,7 @@
 //hard-coded, so the editor knob drives every mode, not just the J - J+2 window. The scrub is free (no
 //quantisation) in every mode.
 
+import { startOfDay, addDays, dayOfMonth } from '../core/time/timezone';
 import type { StatPeriod } from '../data/sources/energy-stats';
 import { displayUpdateFrequencyPerHour, type HeliosConfig } from '../core/config/helios-config';
 
@@ -28,8 +29,8 @@ export const TIMELINE_MODE_ORDER: TimelineMode[] = ['forecast', 'yesterday', 'to
 //on today.
 function daysInPrevMonth(): number
 {
-    const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+    const today = startOfDay(new Date());
+    return dayOfMonth(addDays(today, -dayOfMonth(today)));
 }
 
 export const TIMELINE_MODES: Record<TimelineMode, TimelineModeSpec> = {

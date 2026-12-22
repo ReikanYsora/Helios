@@ -49,11 +49,7 @@ export function tick(host: TimelineHost): void
 {
     const next = new Date();
     const prev = host._now;
-    if (next.getMinutes() === prev.getMinutes()
-        && next.getHours()   === prev.getHours()
-        && next.getDate()    === prev.getDate()
-        && next.getMonth()   === prev.getMonth()
-        && next.getFullYear()=== prev.getFullYear())
+    if (Math.floor(next.getTime() / 60_000) === Math.floor(prev.getTime() / 60_000))
     {
         return;
     }

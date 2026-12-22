@@ -36,6 +36,28 @@ describe('days on the clock the user chose', () =>
         expect(addMonths(startOfDay(new Date('2026-03-01T12:00:00Z')), 1).toISOString()).toBe('2026-03-31T22:00:00.000Z');
     });
 
+    //Found by review: where the clocks change at midnight, that midnight does not exist, or exists twice.
+    it.each([
+        ['America/Santiago', '2026-09-04T16:00Z', '2026-09-06 01:00'], ['Africa/Cairo', '2026-04-22T12:00Z', '2026-04-24 01:00'],
+        ['America/Havana', '2026-03-06T17:00Z', '2026-03-08 01:00'], ['Asia/Beirut', '2026-03-27T12:00Z', '2026-03-29 01:00'],
+        ['Africa/Cairo', '2026-10-28T12:00Z', ''], ['America/Havana', '2026-10-30T12:00Z', ''], ['Europe/Paris', '2026-10-23T12:00Z', ''],
+    ])('follow each other in %s from %s', (tz, from, late) =>
+    {
+        use(tz, true);
+        const read = (d: Date): string => new Intl.DateTimeFormat('sv-SE', { timeZone: tz, dateStyle: 'short', timeStyle: 'short' }).format(d);
+        const first = startOfDay(new Date(from));
+        const days  = [0, 1, 2, 3, 4].map((n) => addDays(first, n));
+        let walked  = first;
+        for (const day of days)
+        {
+            expect(walked.getTime()).toBe(day.getTime());
+            expect(read(day) === late || read(day).endsWith(' 00:00')).toBe(true);
+            expect(read(new Date(day.getTime() - 60_000)).slice(0, 10)).not.toBe(read(day).slice(0, 10));
+            walked = addDays(walked, 1);
+        }
+        expect(new Set(days.map((d) => read(d).slice(0, 10))).size).toBe(5);
+    });
+
     it('stay the browser\'s when that is what the user asked for', () =>
     {
         use('Asia/Ho_Chi_Minh', false);
