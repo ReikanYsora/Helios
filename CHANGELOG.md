@@ -9,8 +9,13 @@ and the project follows a date-based versioning scheme (`YEAR.MONTH.PATCH`).
 
 ## 2026.12.0
 
-Corrections only. Three months of your reports went unanswered; this release goes through them. The features you are
-waiting for come next, on a card that reads true first.
+Three months of your reports went unanswered; this release goes through them, and brings a few of the things you asked
+for. Nothing changes on a card you have already set up: every new option is off until you turn it on.
+
+### New
+
+- **Name, icon and colour of a group where you sort its devices** (#470). They were in the editor all along, but in
+  another section, where nobody looked.
 
 ### Fixed: the curves
 

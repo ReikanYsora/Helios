@@ -963,9 +963,10 @@ export class HeliosCardEditor extends LitElement
         ? html`<ha-icon icon="mdi:tray-remove"></ha-icon>`
         : (icon ? html`<ha-icon icon=${icon}></ha-icon>` : html`${group}`)}
                     </span>
-                    <span class="group-zone-name">${name}</span>
+                    ${isNone ? html`<span class="group-zone-name">${name}</span>` : this._renderGroupNameInput(t, group)}
                     <span class="group-zone-count">${devs.length}</span>
                 </div>
+                ${isNone ? nothing : this._renderGroupPickers(group)}
                 <ha-sortable
                     group="helios-monitoring-groups"
                     draggable-selector=".dev-chip"
@@ -1171,40 +1172,52 @@ export class HeliosCardEditor extends LitElement
                 <div class="group-block">
                     <div class="group-line">
                         <span class="group-name-badge" style="--group-pill-color:${badge}">${gi ? html`<ha-icon icon=${gi}></ha-icon>` : html`${g}`}</span>
-                        <input
-                            class="group-name-input"
-                            type="text"
-                            .value=${monitoringGroupName(this._cfg, g)}
-                            placeholder=${`${t.editor.group} ${g}`}
-                            data-group=${String(g)}
-                            @change=${this._onGroupNameChanged}
-                        />
+                        ${this._renderGroupNameInput(t, g)}
                         <div class="segmented-toggle">
                             <button type="button" class="seg-option ${on ? 'active' : ''}" aria-pressed=${on ? 'true' : 'false'} data-group=${String(g)} data-value="true" @click=${this._onGroupVisibleClick}>${t.editor.autoRotateOn}</button>
                             <button type="button" class="seg-option ${!on ? 'active' : ''}" aria-pressed=${!on ? 'true' : 'false'} data-group=${String(g)} data-value="false" @click=${this._onGroupVisibleClick}>${t.editor.autoRotateOff}</button>
                         </div>
                     </div>
-                    ${this._pickerReady ? html`
-                        <div class="group-line chip-body">
-                            <ha-selector
-                                class="chip-picker"
-                                .hass=${this.hass}
-                                .selector=${{ icon: {} }}
-                                .value=${monitoringGroupIcon(this._cfg, g) || undefined}
-                                data-group=${String(g)}
-                                @value-changed=${this._onGroupIconChanged}
-                            ></ha-selector>
-                            ${keyed(this._colorNonce, html`<ha-selector
-                                class="chip-picker"
-                                .hass=${this.hass}
-                                .selector=${{ ui_color: {} }}
-                                .value=${monitoringGroupColorToken(this._cfg, g) || deviceColorByIndex(this, g - 1)}
-                                data-group=${String(g)}
-                                @value-changed=${this._onGroupColorChanged}
-                            ></ha-selector>`)}
-                        </div>
-                    ` : nothing}
+                    ${this._renderGroupPickers(g)}
                 </div>`;
+    }
+
+    //A group's name field, and its icon + colour pickers. Shown both with its chip and where its devices are sorted: the
+    //second is where people look for them (issue #470).
+    private _renderGroupNameInput(t: Translations, g: number): TemplateResult
+    {
+        return html`
+            <input
+                class="group-name-input"
+                type="text"
+                .value=${monitoringGroupName(this._cfg, g)}
+                placeholder=${`${t.editor.group} ${g}`}
+                data-group=${String(g)}
+                @change=${this._onGroupNameChanged}
+            />`;
+    }
+
+    private _renderGroupPickers(g: number): TemplateResult | typeof nothing
+    {
+        return this._pickerReady ? html`
+            <div class="group-line chip-body">
+                <ha-selector
+                    class="chip-picker"
+                    .hass=${this.hass}
+                    .selector=${{ icon: {} }}
+                    .value=${monitoringGroupIcon(this._cfg, g) || undefined}
+                    data-group=${String(g)}
+                    @value-changed=${this._onGroupIconChanged}
+                ></ha-selector>
+                ${keyed(this._colorNonce, html`<ha-selector
+                    class="chip-picker"
+                    .hass=${this.hass}
+                    .selector=${{ ui_color: {} }}
+                    .value=${monitoringGroupColorToken(this._cfg, g) || deviceColorByIndex(this, g - 1)}
+                    data-group=${String(g)}
+                    @value-changed=${this._onGroupColorChanged}
+                ></ha-selector>`)}
+            </div>` : nothing;
     }
 
     //Write one entry of a per-group object-map config key (empty value clears it; empty map drops the key).
