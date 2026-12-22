@@ -100,6 +100,7 @@ export const nl: Translations = {
       batteryChipModeSoc: "Laadtoestand",
     sunChipModeIrradiance: "Instraling",
     sunChipModePosition: "Zonpositie",
+    sunChipModeForecast: "Zonneprognose",
     displayUpdateFrequency: "Grafiekdetail",
     displayUpdateFrequencyHelp:
       "Hoeveel punten per uur de grafieken tekenen. De gegevens zelf zijn altijd de 5-minutenstatistieken van Home Assistant; dit bepaalt alleen hoe dicht de curve wordt getekend: 1 = één punt per uur (het vloeiendst, het lichtst om te renderen), 6 = één punt per 10 minuten (volledig detail, het zwaarst). Standaard 4 = één punt per 15 minuten. Verlaag het op oudere of tragere apparaten om de renderkosten te beperken. De voorspellingscurve volgt hetzelfde tempo, dus een fijnere instelling laat ook de korte schaduwdips zien (een boom die de productie een half uur onderbreekt) waar een uurcurve overheen stapt.",

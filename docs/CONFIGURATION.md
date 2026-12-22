@@ -137,7 +137,7 @@ Readings are normalised from the unit the entity declares, so a `°F` or `K` pro
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `sun-chip-mode` | `irradiance` \| `position` | `irradiance` | What the sun chip reads out: solar irradiance, or the sun's position (azimuth + elevation). |
+| `sun-chip-mode` | `irradiance` \| `position` \| `forecast` | `irradiance` | What the sun chip reads out: solar irradiance, the sun's position (azimuth + elevation), or the production your solar forecast expects at that moment. The chip hides when there is no forecast to read. |
 | `battery-chip-mode` | `power` \| `soc` | `power` | What the battery chip reads out: live power, or state of charge (%). |
 | `chip-irradiance-visible` | boolean | `true` | Show / hide the irradiance (sun) chip. |
 | `chip-production-visible` | boolean | `true` | Show / hide the production chip. |

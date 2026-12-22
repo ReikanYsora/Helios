@@ -100,6 +100,7 @@ export const de: Translations = {
       batteryChipModeSoc: "Ladezustand",
     sunChipModeIrradiance: "Bestrahlungsstärke",
     sunChipModePosition: "Sonnenposition",
+    sunChipModeForecast: "Solarprognose",
     displayUpdateFrequency: "Diagrammdetail",
     displayUpdateFrequencyHelp:
       "Wie viele Punkte pro Stunde die Diagramme zeichnen. Die Daten selbst sind immer die 5-Minuten-Statistiken von Home Assistant; dies steuert nur, wie dicht die Kurve gezeichnet wird: 1 = ein Punkt pro Stunde (am glattesten, am leichtesten zu rendern), 6 = ein Punkt alle 10 Minuten (volles Detail, am schwersten). Standard 4 = ein Punkt alle 15 Minuten. Senke ihn auf älteren oder langsameren Geräten, um den Renderaufwand zu verringern. Die Prognosekurve folgt derselben Taktung, eine feinere Einstellung zeigt also auch kurze Schatteneinbrüche (ein Baum, der die Produktion eine halbe Stunde lang verdeckt), über die eine stündliche Kurve hinweggeht.",

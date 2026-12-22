@@ -100,6 +100,7 @@ export const pt: Translations = {
       batteryChipModeSoc: "Estado de carga",
     sunChipModeIrradiance: "Irradiância",
     sunChipModePosition: "Posição do sol",
+    sunChipModeForecast: "Previsão solar",
     displayUpdateFrequency: "Detalhe do gráfico",
     displayUpdateFrequencyHelp:
       "Quantos pontos por hora os gráficos desenham. Os dados em si são sempre as estatísticas de 5 minutos do Home Assistant; isto só controla a densidade com que a curva é traçada: 1 = um ponto por hora (a mais suave, a mais leve de renderizar), 6 = um ponto a cada 10 minutos (detalhe máximo, a mais pesada). Predefinição 4 = um ponto a cada 15 minutos. Baixa-o em dispositivos antigos ou lentos para reduzir o custo de renderização. A curva de previsão segue a mesma cadência, por isso uma definição mais fina também revela as quedas curtas de sombra (uma árvore que corta a produção durante meia hora) que uma curva horária ignora.",

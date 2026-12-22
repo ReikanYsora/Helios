@@ -14,6 +14,7 @@ for. Nothing changes on a card you have already set up: every new option is off 
 
 ### New
 
+- **The solar forecast on the sun chip** (#475), next to irradiance and sun position.
 - **Name, icon and colour of a group where you sort its devices** (#470). They were in the editor all along, but in
   another section, where nobody looked.
 

@@ -100,6 +100,7 @@ export const sk: Translations = {
       batteryChipModeSoc: "Stav nabitia",
     sunChipModeIrradiance: "Ožiarenie",
     sunChipModePosition: "Poloha slnka",
+    sunChipModeForecast: "Solárna predpoveď",
     displayUpdateFrequency: "Detail grafu",
     displayUpdateFrequencyHelp:
       "Koľko bodov za hodinu grafy vykreslia. Samotné údaje sú vždy 5-minútové štatistiky Home Assistant; toto riadi len to, ako husto je krivka vykreslená: 1 = jeden bod za hodinu (najhladšie, najľahšie na vykreslenie), 6 = jeden bod každých 10 minút (plný detail, najnáročnejšie). Predvolené 4 = bod každých 15 minút. Zníž to na starších alebo pomalších zariadeniach, aby si znížil náročnosť vykresľovania. Krivka predpovede sleduje rovnaký rytmus, takže jemnejšie nastavenie rozlíši aj krátke poklesy tieňom (strom zatieňujúci výrobu na pol hodiny), ktoré hodinová krivka preskočí.",

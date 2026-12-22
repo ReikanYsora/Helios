@@ -92,6 +92,7 @@ export const en: Translations = {
       batteryChipModeSoc: "State of charge",
     sunChipModeIrradiance: "Irradiance",
     sunChipModePosition: "Sun position",
+    sunChipModeForecast: "Solar forecast",
     powerUnit: "Power unit",
     powerUnitHelp:
       "Unit for every power readout on the card (chips, graph tooltips). Energy follows it by default too (kW pairs with kWh, W with Wh), unless you set an energy unit of its own below. Adaptive picks the unit value by value: watts below a kilowatt, kilowatts above.",

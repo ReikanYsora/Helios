@@ -100,6 +100,7 @@ export const sv: Translations = {
       batteryChipModeSoc: "Laddningsnivå",
     sunChipModeIrradiance: "Irradians",
     sunChipModePosition: "Solposition",
+    sunChipModeForecast: "Solprognos",
     displayUpdateFrequency: "Grafdetaljer",
     displayUpdateFrequencyHelp:
       "Hur många punkter per timme graferna ritar. Själva datan är alltid Home Assistants 5-minuters statistik; detta styr bara hur tätt kurvan plottas: 1 = en punkt per timme (mjukast, lättast att rendera), 6 = en punkt var 10:e minut (full detalj, tyngst). Standard 4 = en punkt var 15:e minut. Sänk det på äldre eller långsammare enheter för att minska renderingskostnaden. Prognoskurvan följer samma takt, så en finare inställning visar även korta skuggdippar (ett träd som skuggar produktionen i en halvtimme) som en timkurva hoppar över.",

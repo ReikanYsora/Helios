@@ -100,6 +100,7 @@ export const et: Translations = {
       batteryChipModeSoc: "Laetuse tase",
     sunChipModeIrradiance: "Kiirgustugevus",
     sunChipModePosition: "Päikese asend",
+    sunChipModeForecast: "Päikeseprognoos",
     displayUpdateFrequency: "Graafiku detailsus",
     displayUpdateFrequencyHelp:
       "Mitu punkti tunnis graafikud joonistavad. Andmed ise on alati Home Assistanti 5-minutiline statistika; see juhib ainult, kui tihedalt kõver joonistatakse: 1 = üks punkt tunnis (sujuvaim, kergeim renderdada), 6 = üks punkt iga 10 minuti järel (täisdetailsus, raskeim). Vaikimisi 4 = punkt iga 15 minuti järel. Vähenda seda vanematel või aeglasematel seadmetel renderduskulu vähendamiseks. Prognoosikõver järgib sama tempot, nii et peenem säte toob esile ka lühikesed varjulohud (puu, mis varjab tootmist pool tundi), millest tunnikõver üle astub.",

@@ -398,12 +398,13 @@ export function showCost(config: HeliosConfig | undefined): boolean
     return config?.['show-cost'] !== false;
 }
 
-export type SunChipMode = 'irradiance' | 'position';
-//What the sun chip reads out: live irradiance (default) or the sun's position (azimuth + elevation).
-//Position is pure engine maths, needs no entity.
+export type SunChipMode = 'irradiance' | 'position' | 'forecast';
+//What the sun chip reads out: live irradiance (default), the sun's position (azimuth + elevation), or the production
+//the solar forecast expects. Position is pure engine maths, needs no entity.
 export function sunChipMode(config: HeliosConfig | undefined): SunChipMode
 {
-    return config?.['sun-chip-mode'] === 'position' ? 'position' : 'irradiance';
+    const v = config?.['sun-chip-mode'];
+    return v === 'position' || v === 'forecast' ? v : 'irradiance';
 }
 
 export type BatteryChipMode = 'power' | 'soc';

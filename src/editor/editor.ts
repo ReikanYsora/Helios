@@ -1431,7 +1431,8 @@ export class HeliosCardEditor extends LitElement
         t.editor.irradianceUnitHelp)}
                 ${this._renderSelect('sun-chip-mode', t.editor.sunChipMode,
         [{ value: 'irradiance', label: t.editor.sunChipModeIrradiance },
-            { value: 'position', label: t.editor.sunChipModePosition }], 'irradiance',
+            { value: 'position', label: t.editor.sunChipModePosition },
+            { value: 'forecast', label: t.editor.sunChipModeForecast }], 'irradiance',
         t.editor.sunChipModeHelp)}
                 ${this._renderSelect('battery-chip-mode', t.editor.batteryChipMode,
         [{ value: 'power', label: t.editor.batteryChipModePower },

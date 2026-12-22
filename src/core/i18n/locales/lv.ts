@@ -100,6 +100,7 @@ export const lv: Translations = {
       batteryChipModeSoc: "Uzlādes līmenis",
     sunChipModeIrradiance: "Apstarojums",
     sunChipModePosition: "Saules stāvoklis",
+    sunChipModeForecast: "Saules prognoze",
     displayUpdateFrequency: "Grafika detalizācija",
     displayUpdateFrequencyHelp:
       "Cik punktu stundā grafiki zīmē. Paši dati vienmēr ir Home Assistant 5 minūšu statistika, tas tikai kontrolē, cik blīvi līkne tiek zīmēta: 1 = viens punkts stundā (gludākais, vieglākais renderēšanai), 6 = viens punkts ik pēc 10 minūtēm (pilna detalizācija, smagākais). Noklusējums 4 = punkts ik pēc 15 minūtēm. Samazini to vecākās vai lēnākās ierīcēs, lai samazinātu renderēšanas izmaksas. Prognozes līkne seko tam pašam tempam, tāpēc smalkāks iestatījums atklāj arī īsus ēnu kritumus (koks, kas pusstundu aizēno ražošanu), kuriem stundas līkne pāriet pāri.",

@@ -100,6 +100,7 @@ export const hr: Translations = {
       batteryChipModeSoc: "Stanje napunjenosti",
     sunChipModeIrradiance: "Ozračenje",
     sunChipModePosition: "Položaj sunca",
+    sunChipModeForecast: "Solarna prognoza",
     displayUpdateFrequency: "Detalji grafa",
     displayUpdateFrequencyHelp:
       "Koliko točaka po satu grafovi iscrtavaju. Sami podaci su uvijek 5-minutne statistike Home Assistant; ovo kontrolira samo koliko gusto se crta krivulja: 1 = jedna točka po satu (najglađe, najlakše za iscrtavanje), 6 = jedna točka svakih 10 minuta (puni detalj, najteže). Zadano 4 = točka svakih 15 minuta. Smanji na starijim ili sporijim uređajima da smanjiš trošak iscrtavanja. Krivulja prognoze prati isti ritam, pa finija postavka razlučuje i kratke padove zbog sjene (stablo koje na pola sata zaklanja proizvodnju) koje satna krivulja preskoči.",

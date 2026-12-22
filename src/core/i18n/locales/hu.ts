@@ -100,6 +100,7 @@ export const hu: Translations = {
       batteryChipModeSoc: "Töltöttségi szint",
     sunChipModeIrradiance: "Besugárzás",
     sunChipModePosition: "Nap helyzete",
+    sunChipModeForecast: "Napelem-előrejelzés",
     displayUpdateFrequency: "Grafikon részletessége",
     displayUpdateFrequencyHelp:
       "Hány pontot rajzolnak a grafikonok óránként. Maguk az adatok mindig a Home Assistant 5 perces statisztikái; ez csak azt szabályozza, milyen sűrűn van kirajzolva a görbe: 1 = egy pont óránként (a legsimább, a legkönnyebb kirajzolni), 6 = egy pont 10 percenként (teljes részletesség, a legnehezebb). Alapértelmezett 4 = egy pont 15 percenként. Csökkentsd régebbi vagy lassabb eszközökön a kirajzolási költség mérséklésére. Az előrejelzési görbe ugyanazt a ritmust követi, így a finomabb beállítás feloldja a rövid árnyékeséseket is (egy fa, ami fél órára eltakarja a termelést), amelyeket egy óránkénti görbe átlép.",

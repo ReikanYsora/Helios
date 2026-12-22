@@ -92,6 +92,7 @@ export interface Translations
         sunChipModeHelp:             string;
         sunChipModeIrradiance:       string;
         sunChipModePosition:         string;
+        sunChipModeForecast:         string;
         //Battery-chip readout mode (power / state of charge) and its option labels.
         batteryChipMode:             string;
         batteryChipModeHelp:         string;

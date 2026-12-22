@@ -6,7 +6,7 @@ import { valueDecimals, powerUnit, irradianceUnit, batterySign, maxExpectedPower
 import { moonCrescentPath } from '../scene/moon-crescent';
 import { chipSlotColor, chipSlotIcon } from '../core/config/chip-appearance';
 import { pickTranslations } from '../core/i18n';
-import { darkenHex, ENERGY_COLOR, cloudCoverIcon, formatHaTime, formatIrradiance, batteryLevelIcon } from '../core/format/format';
+import { darkenHex, ENERGY_COLOR, cloudCoverIcon, formatHaTime, formatIrradiance, formatPower, batteryLevelIcon } from '../core/format/format';
 import { mixHex } from '../core/render-kit/hex';
 import { ARRAY_MARKER_COLOR } from '../core/config/constants';
 import { currentPvRate, pvRateAtTime, pvNormalizeToWatts, formatPvValue, resolvePvLiveEntity } from '../data/sources/pv';
@@ -707,9 +707,16 @@ export class SceneHudController
         //Irradiance (and its cloud chip) are weather; hidden when weather is off (month/year). Sun position
         //is pure geometry and needs none, so position mode stays visible without it. The sun disc/arc (also
         //pure geometry) stays regardless.
+        //Forecast mode reads the same corrected curve the timeline draws, at the instant shown. Nothing to read, no chip.
+        const store           = this.host._unifiedStore;
+        const sunForecastW    = chipMode === 'forecast' && store
+            ? valueAt(store.forecast, store, this.host._selectedTime?.getTime() ?? Date.now())
+            : null;
         const showSunLabel    = showSun && showChipIrradiance && sunAlt > 0
-            && (chipMode === 'position' || this.host._weatherAvailable);
-        const sunChipText     = chipMode === 'position' ? sunPositionText : sunIrradText;
+            && (chipMode === 'position' || (chipMode === 'forecast' ? sunForecastW !== null : this.host._weatherAvailable));
+        const sunChipText     = chipMode === 'position' ? sunPositionText
+            : chipMode === 'forecast' ? formatPower(this.host.hass, Math.max(0, sunForecastW ?? 0), valueDec, powerU)
+                : sunIrradText;
         //Position mode drops the cloud-cover glyph (irrelevant to geometry) for a plain sun.
         const sunChipIconFallback = chipMode === 'position'
             ? 'mdi:white-balance-sunny'

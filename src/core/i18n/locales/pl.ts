@@ -100,6 +100,7 @@ export const pl: Translations = {
       batteryChipModeSoc: "Stan naładowania",
     sunChipModeIrradiance: "Nasłonecznienie",
     sunChipModePosition: "Pozycja słońca",
+    sunChipModeForecast: "Prognoza solarna",
     displayUpdateFrequency: "Szczegółowość wykresu",
     displayUpdateFrequencyHelp:
       "Ile punktów na godzinę rysują wykresy. Same dane to zawsze 5-minutowe statystyki Home Assistant - to ustawienie kontroluje jedynie, jak gęsto rysowana jest krzywa: 1 = jeden punkt na godzinę (najgładsze, najlżejsze do renderowania), 6 = jeden punkt co 10 minut (pełen szczegół, najcięższe). Domyślnie 4 = punkt co 15 minut. Zmniejsz na starszych lub wolniejszych urządzeniach, aby obniżyć koszt renderowania. Krzywa prognozy podąża za tym samym rytmem, więc drobniejsze ustawienie pozwala też uchwycić krótkie spadki od cienia (drzewo zasłaniające produkcję przez pół godziny), które krzywa godzinowa pomija.",
