@@ -3,6 +3,7 @@
 
 
 import { TIMELINE_MAX_TICKS, HOUR_MS, DAY_MS } from '../core/config/constants';
+import { haUseAmPm } from '../core/format/format';
 import { startOfDay, addDays, addMonths, isoWeekday, dayOfMonth, displayTimeZone } from '../core/time/timezone';
 
 export type TimelineKind = 'intraday' | 'days' | 'weeks' | 'months';
@@ -212,7 +213,7 @@ const timelineFormatterCache = new Map<string, Intl.DateTimeFormat>();
 
 function timelineFormatterFor(kind: TimelineKind, lang: string | undefined, opts: Intl.DateTimeFormatOptions): Intl.DateTimeFormat
 {
-    const key = `${lang ?? ''}|${kind}|${opts.timeZone ?? ''}`;
+    const key = `${lang ?? ''}|${kind}|${opts.timeZone ?? ''}|${opts.hour12 ?? ''}`;
     let f = timelineFormatterCache.get(key);
     if (!f)
     {
@@ -231,11 +232,11 @@ function timelineFormatterFor(kind: TimelineKind, lang: string | undefined, opts
 
 //Kind-aware label for the timeline footer, honouring the HA language: intraday -> hour:minute, days -> short
 //weekday, weeks -> day + short month, months -> full month name.
-export function formatTimelineLabel(kind: TimelineKind, d: Date, hass?: { language?: string }): string
+export function formatTimelineLabel(kind: TimelineKind, d: Date, hass?: { language?: string; locale?: { time_format?: string; language?: string } }): string
 {
     const lang = (hass?.language as string | undefined) || undefined;
     const opts: Intl.DateTimeFormatOptions =
-          kind === 'intraday' ? { hour: '2-digit', minute: '2-digit' }
+          kind === 'intraday' ? { hour: '2-digit', minute: '2-digit', hour12: hass?.locale ? haUseAmPm(hass.locale) : undefined }
               : kind === 'days'     ? { weekday: 'short' }
                   : kind === 'weeks'    ? { day: 'numeric', month: 'short' }
                       :                       { month: 'short' };

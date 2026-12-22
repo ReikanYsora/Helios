@@ -33,6 +33,7 @@ waiting for come next, on a card that reads true first.
 
 - Buildings with a courtyard keep it (#446).
 - Times and days follow the server's time zone when that is what your profile asks for (#447).
+- The hours under the timeline follow the 12 or 24 hour choice of your profile, as the rest of the card did.
 - Locking the camera from the editor keeps the view of the preview you were turning (#456, by @DO6DD).
 
 ---

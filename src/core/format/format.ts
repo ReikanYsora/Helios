@@ -71,7 +71,7 @@ const _amPmMemo = new Map<string, boolean>();
 
 //HA's am/pm decision: the user's explicit 12/24-hour choice from hass.locale.time_format, falling back to the
 //language/system default by probing the runtime, so a time we format reads exactly as the rest of the dashboard does.
-function haUseAmPm(locale: { time_format?: string; language?: string } | undefined): boolean
+export function haUseAmPm(locale: { time_format?: string; language?: string } | undefined): boolean
 {
     const tf = locale?.time_format;
     if (tf === '12')
