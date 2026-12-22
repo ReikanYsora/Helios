@@ -3,6 +3,7 @@
 
 
 import { TIMELINE_MAX_TICKS, HOUR_MS, DAY_MS } from '../core/config/constants';
+import { startOfDay, addDays, addMonths, isoWeekday, dayOfMonth, displayTimeZone } from '../core/time/timezone';
 
 export type TimelineKind = 'intraday' | 'days' | 'weeks' | 'months';
 
@@ -22,21 +23,6 @@ export interface TimelineModel
     dayBoundaries: number[];         //Midnight gridline fractions, only when individual days read clearly (span 1-40 days).
 }
 
-
-//Local-time date helpers (Helios carries no date-fns dependency).
-function startOfDay(d: Date): Date
-{
-    const r = new Date(d);
-    r.setHours(0, 0, 0, 0);
-    return r;
-}
-
-function addDays(d: Date, n: number): Date
-{
-    const r = new Date(d);
-    r.setDate(r.getDate() + n);
-    return r;
-}
 
 //Resolve a timeline range to millisecond bounds, or null when there is no range or its span is non-positive.
 //The single guard behind every "read _timeRange, bail on empty/zero-span" site (overlays, tooltip).
@@ -59,27 +45,16 @@ function addWeeks(d: Date, n: number): Date
     return addDays(d, n * 7);
 }
 
-function addMonths(d: Date, n: number): Date
-{
-    const r = new Date(d);
-    r.setMonth(r.getMonth() + n);
-    return r;
-}
-
 //Monday-anchored ISO week start at local midnight (getDay() 0=Sun..6=Sat, so Sunday maps 6 days back).
 function startOfISOWeek(d: Date): Date
 {
     const r = startOfDay(d);
-    const dow = (r.getDay() + 6) % 7;
-    return addDays(r, -dow);
+    return addDays(r, -isoWeekday(r));
 }
 
 function startOfMonth(d: Date): Date
 {
-    const r = new Date(d);
-    r.setHours(0, 0, 0, 0);
-    r.setDate(1);
-    return r;
+    return addDays(startOfDay(d), 1 - dayOfMonth(d));
 }
 
 
@@ -93,7 +68,7 @@ const _tmCache = new WeakMap<object, { key: string; val: TimelineModel }>();
 
 export function buildTimelineModel(host: object, start: Date, end: Date, maxTicks: number = TIMELINE_MAX_TICKS): TimelineModel
 {
-    const key    = `${start.getTime()}|${end.getTime()}|${maxTicks}`;
+    const key    = `${start.getTime()}|${end.getTime()}|${maxTicks}|${displayTimeZone() ?? ''}`;
     const cached = _tmCache.get(host);
     if (cached && cached.key === key)
     {
@@ -121,7 +96,7 @@ function buildTimelineModelUncached(start: Date, end: Date, maxTicks: number): T
         //Finest "nice" hour step keeping the tick count within budget (wide card shows 2h/3h, not always 6h).
         const spanHours = total / HOUR_MS;
         const stepH = [1, 2, 3, 4, 6, 12].find(h => spanHours / h <= maxTicks) ?? 12;
-        const firstStep = Math.ceil((start.getHours() + start.getMinutes() / 60 + 1e-3) / stepH) * stepH;
+        const firstStep = Math.ceil(((start.getTime() - startOfDay(start).getTime()) / HOUR_MS + 1e-3) / stepH) * stepH;
         firstTick   = new Date(startOfDay(start).getTime() + firstStep * HOUR_MS);
         next        = d => new Date(d.getTime() + stepH * HOUR_MS);
         periodStart = null;
@@ -237,7 +212,7 @@ const timelineFormatterCache = new Map<string, Intl.DateTimeFormat>();
 
 function timelineFormatterFor(kind: TimelineKind, lang: string | undefined, opts: Intl.DateTimeFormatOptions): Intl.DateTimeFormat
 {
-    const key = `${lang ?? ''}|${kind}`;
+    const key = `${lang ?? ''}|${kind}|${opts.timeZone ?? ''}`;
     let f = timelineFormatterCache.get(key);
     if (!f)
     {
@@ -264,5 +239,5 @@ export function formatTimelineLabel(kind: TimelineKind, d: Date, hass?: { langua
               : kind === 'days'     ? { weekday: 'short' }
                   : kind === 'weeks'    ? { day: 'numeric', month: 'short' }
                       :                       { month: 'short' };
-    return timelineFormatterFor(kind, lang, opts).format(d);
+    return timelineFormatterFor(kind, lang, { ...opts, timeZone: displayTimeZone() }).format(d);
 }

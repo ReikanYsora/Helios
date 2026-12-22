@@ -459,3 +459,18 @@ describe('battery names', () =>
         expect(out.batteryNames).toEqual(['Garage', 'Victron', 'SMA']);
     });
 });
+
+describe('prices', () =>
+{
+    it('left empty in the dashboard are no price, not a price of zero', () =>
+    {
+        //The unified grid source writes every unset field as null.
+        const grid = { type: 'grid', stat_energy_from: 'sensor.in', stat_energy_to: 'sensor.out', stat_cost: null, stat_compensation: null, number_energy_price: null, number_energy_price_export: null };
+        const free = parseEnergyPrefs({ energy_sources: [{ ...grid, entity_energy_price: null, entity_energy_price_export: null }] } as any);
+        expect([free.gridImportPriceNumbers, free.gridExportPriceNumbers, free.gridStatCosts]).toEqual([[], [], []]);
+        const priced = parseEnergyPrefs({ energy_sources: [{ ...grid, entity_energy_price: 'input_number.kwh', number_energy_price_export: 0 }] } as any);
+        expect(priced.gridImportPrices).toEqual(['input_number.kwh']);
+        expect(priced.gridImportPriceNumbers).toEqual([]);
+        expect(priced.gridExportPriceNumbers).toEqual([0]);   //a real zero stays one
+    });
+});

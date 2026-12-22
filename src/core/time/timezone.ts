@@ -9,15 +9,12 @@
 
 import { HOUR_MS, DAY_MS, HOURS_PER_DAY} from '../config/constants';
 
-//Local (browser) midnight `days` calendar-days ago, in epoch ms. setDate lands on real local midnight across a
+//Local midnight `days` calendar-days ago, in epoch ms. Local is what the user reads clocks in (startOfDay). It lands on real local midnight across a
 //DST change, where subtracting a flat days * 86_400_000 would drift the origin to 23h or 01h and shift every
 //per-day bucket by an hour.
 export function localMidnightMinusDays(days: number): number
 {
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    d.setDate(d.getDate() - days);
-    return d.getTime();
+    return addDays(startOfDay(new Date()), -days).getTime();
 }
 
 let _tz: string | undefined;
@@ -43,6 +40,85 @@ export function setServerTimeZone(tz: string | undefined): void
             hour: '2-digit', minute: '2-digit', second: '2-digit',
         })
         : undefined;
+}
+
+//Whether the user asked Home Assistant to show times in the server's zone rather than the browser's (profile > time
+//zone). The days the card cuts and the hours it prints then follow the home, wherever the screen is.
+let _showServerTime = false;
+
+export function setShowServerTime(on: boolean): void
+{
+    _showServerTime = on;
+}
+
+//The zone to print times in: undefined leaves the browser's.
+export function displayTimeZone(): string | undefined
+{
+    return _showServerTime ? _tz : undefined;
+}
+
+//A date whose UTC fields read as the home's wall clock, and back. The way back asks for the offset where it lands, so a
+//day that changes the clock keeps its real length.
+function toWall(d: Date): Date
+{
+    return new Date(d.getTime() + offsetMs(d.getTime()));
+}
+function fromWall(wall: Date, near: Date): Date
+{
+    const guess = wall.getTime() - offsetMs(near.getTime());
+    return new Date(wall.getTime() - offsetMs(guess));
+}
+
+//Calendar arithmetic on the clock the user reads. Everything in the card that cuts, counts or names days goes through
+//these, so the window, its ticks and its labels can never sit in two different zones.
+export function startOfDay(d: Date): Date
+{
+    if (displayTimeZone() === undefined)
+    {
+        const r = new Date(d);
+        r.setHours(0, 0, 0, 0);
+        return r;
+    }
+    const w = toWall(d);
+    w.setUTCHours(0, 0, 0, 0);
+    return fromWall(w, d);
+}
+
+export function addDays(d: Date, n: number): Date
+{
+    if (displayTimeZone() === undefined)
+    {
+        const r = new Date(d);
+        r.setDate(r.getDate() + n);
+        return r;
+    }
+    const w = toWall(d);
+    w.setUTCDate(w.getUTCDate() + n);
+    return fromWall(w, d);
+}
+
+export function addMonths(d: Date, n: number): Date
+{
+    if (displayTimeZone() === undefined)
+    {
+        const r = new Date(d);
+        r.setMonth(r.getMonth() + n);
+        return r;
+    }
+    const w = toWall(d);
+    w.setUTCMonth(w.getUTCMonth() + n);
+    return fromWall(w, d);
+}
+
+//Monday = 0 .. Sunday = 6.
+export function isoWeekday(d: Date): number
+{
+    return ((displayTimeZone() === undefined ? d.getDay() : toWall(d).getUTCDay()) + 6) % 7;
+}
+
+export function dayOfMonth(d: Date): number
+{
+    return displayTimeZone() === undefined ? d.getDate() : toWall(d).getUTCDate();
 }
 
 //Home wall-clock minus UTC, in ms, for an instant. Read from Intl (DST-aware) once per UTC hour, then cached.

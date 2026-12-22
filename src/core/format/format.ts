@@ -5,6 +5,7 @@ import type { HassLike } from '../ha-types';
 import { Xn, Yn, Zn, LAB_T0, LAB_T1, LAB_T2, LAB_T3, SUN_COLOR_HEX } from '../config/constants';
 import { mixHex, hexByte } from '../render-kit/hex';
 import { clamp } from '../render-kit/math';
+import { displayTimeZone } from '../time/timezone';
 
 
 //Cache Intl.NumberFormat instances by locale + integer + fractionDigits: a chip, axis label or device row calls
@@ -117,11 +118,11 @@ function getHaDateTimeFormat(locale: string | undefined, opts: Intl.DateTimeForm
 }
 
 //Format a Date with the user's HA language + a caller-supplied options set, falling back to the runtime default
-//locale if the language tag is rejected. No time-zone conversion: callers pass a local Date for wall-clock display.
+//locale if the language tag is rejected. Printed in the zone the user chose in their profile (displayTimeZone).
 function formatWithHaLocale(hass: HassLike, date: Date, opts: Intl.DateTimeFormatOptions): string
 {
     const locale = hass?.locale as { time_format?: string; language?: string } | undefined;
-    const withAmPm: Intl.DateTimeFormatOptions = { ...opts, hour12: haUseAmPm(locale) };
+    const withAmPm: Intl.DateTimeFormatOptions = { ...opts, hour12: haUseAmPm(locale), timeZone: displayTimeZone() };
     try
     {
         return getHaDateTimeFormat(locale?.language, withAmPm).format(date);

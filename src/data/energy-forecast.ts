@@ -45,6 +45,8 @@ export interface EnergyForecastHost
     //throttle below so a mode switch wanting MORE past days (e.g. Forecast -> Yesterday) is never served the
     //narrower window a previous fetch cached, just because it happened less than the throttle window ago.
     _haSolarForecastCoveredPastDays: number;
+    //False until the Energy preferences have been read, for better or worse.
+    readonly _energyDefaultsLoaded?: boolean;
     requestUpdate(): void;
 }
 
@@ -57,7 +59,9 @@ export async function fetchHaSolarForecast(host: EnergyForecastHost): Promise<vo
     {
         return;
     }
-    if (host._haSolarForecastFetching)
+    //Which provider to ask is in the dashboard's preferences. Asked before they are in, only the generic surface answers,
+    //which has no past, and the answer was then held as covering the period: Yesterday opened with no forecast (#448).
+    if (host._haSolarForecastFetching || host._energyDefaultsLoaded === false)
     {
         return;
     }
@@ -74,6 +78,8 @@ export async function fetchHaSolarForecast(host: EnergyForecastHost): Promise<vo
     }
     host._haSolarForecastFetchedAt = Date.now();
     host._haSolarForecastFetching = true;
+    //The period as asked for: the user can change it while the answer is on its way.
+    const pastDays = host._periodPastDays;
     try
     {
         //Preferred: the detail series (sub-hourly future + hourly past). Falls back to HA's generic
@@ -93,7 +99,7 @@ export async function fetchHaSolarForecast(host: EnergyForecastHost): Promise<vo
         //Record the window this fetch actually asked for, win or not: even the generic fallback (no past window
         //of its own) resolves the request the caller had, so a later mode switch asking for the same or a
         //narrower past window is a legitimate throttle skip next time, not a stale-data trap.
-        host._haSolarForecastCoveredPastDays = host._periodPastDays;
+        host._haSolarForecastCoveredPastDays = pastDays;
         host.requestUpdate();
     }
     catch (_)

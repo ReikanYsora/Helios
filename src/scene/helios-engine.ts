@@ -40,6 +40,7 @@ import
     degradedRender,
 } from '../core/config/helios-config';
 import { isDarkFromCss, cssHex, resolveUiColor } from '../core/format/format';
+import { startOfDay } from '../core/time/timezone';
 
 
 //Module-scope cache for the RAW (option-independent) building footprints. HA re-creates the card element
@@ -1148,8 +1149,7 @@ export class HeliosEngine
     {
         const pastDays   = this._periodPastDays   ?? 2;
         const futureDays = this._periodFutureDays ?? 1;
-        const today0 = new Date();
-        today0.setHours(0, 0, 0, 0);
+        const today0 = startOfDay(new Date());
         const visibleStartMs = today0.getTime() - pastDays * DAY_MS;
         //End at the midnight after the last future day so the axis spans futureDays full days plus today.
         const visibleEndMs   = today0.getTime() + (futureDays + 1) * DAY_MS;
@@ -1957,8 +1957,7 @@ export class HeliosEngine
 
         //Sample the day at 15-min intervals from local midnight (civil time, not UTC, so the arc starts/ends
         //at the user's actual midnight regardless of timezone).
-        const dayStart = new Date(now);
-        dayStart.setHours(0, 0, 0, 0);
+        const dayStart = startOfDay(now);
         const stepMs = DAY_MS / SUN_ARC_SAMPLES;
 
         //Live cloud cover colours the whole arc; with no reading yet treat as clear (0%) so the arc still
@@ -2332,8 +2331,7 @@ export class HeliosEngine
             return null;
         }
 
-        const dayStart = new Date(now);
-        dayStart.setHours(0, 0, 0, 0);
+        const dayStart = startOfDay(now);
         const stepMs = DAY_MS / SUN_ARC_SAMPLES;
 
         const dayStartMs  = dayStart.getTime();

@@ -28,7 +28,7 @@ import { DAY_CURVE_SWEEP_MS } from './core/config/constants';
 import { heliosCardStyles } from './css/helios-card-scene-css';
 import { weatherOverlay, WeatherRain, WeatherSnow, WeatherStorm, weatherLayers, type WxInput } from './scene/weather-fx';
 import { heliosTimelineStyles } from './css/helios-timeline-css';
-import { setServerTimeZone, serverMsOfDay } from './core/time/timezone';
+import { setServerTimeZone, setShowServerTime, serverMsOfDay } from './core/time/timezone';
 import { isDarkFromCss, resolveUiColor, formatTemperature, clearUiColorCache } from './core/format/format';
 import { refreshPv } from './data/sources/pv';
 import
@@ -1201,6 +1201,7 @@ export class HeliosCard extends LitElement
         if (_changedProperties.has('hass'))
         {
             setServerTimeZone(this.hass?.config?.time_zone);
+            setShowServerTime((this.hass?.locale as { time_zone?: string } | undefined)?.time_zone === 'server');
             //Drop the cached colour resolutions (see cssHex) the moment HA actually swaps hass.themes - a real
             //theme change, not just a re-render. hass.themes' own reference identity is HA's own change signal
             //for this (a same-theme hass update reuses the same object), so this never over- or under-fires.

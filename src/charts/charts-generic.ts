@@ -16,6 +16,7 @@ import { sliceForRange } from '../data/unifiedStore';
 import { renderPvChart } from './charts-pv';
 import { CHART_W, CHART_H, emptyChartSvg, makeXOf, makeYOf } from './chart-scale';
 import { HOUR_MS } from '../core/config/constants';
+import { startOfDay, addDays } from '../core/time/timezone';
 
 
 //Production routes to its dedicated renderer (forecast + per-source breakdown + native-unit scaling); every
@@ -907,8 +908,7 @@ export function renderTimelineDayLabels(host: ChartHost): TemplateResult | typeo
     const labels = model.labels.filter(s => s.frac > 0.02 && s.frac < 0.98);
     const seps   = model.separators.filter(s => s.frac > 0.02 && s.frac < 0.98);
 
-    const today0 = new Date();
-    today0.setHours(0, 0, 0, 0);
+    const today0 = startOfDay(new Date());
     //Emphasise today only when labels are day-granular (each names one calendar day); wider spans already mark the
     //present with the now-cursor.
     const isTodayLabel = (d: Date): boolean =>
@@ -982,12 +982,7 @@ function computeDailyKwhTotalsUncached(host: ChartHost): Map<number, number>
     const startMs  = start.getTime();
     const endMsAbs = end.getTime();
 
-    const dayKey = (ms: number): number =>
-    {
-        const d = new Date(ms);
-        d.setHours(0, 0, 0, 0);
-        return d.getTime();
-    };
+    const dayKey = (ms: number): number => startOfDay(new Date(ms)).getTime();
 
     //Pass 1: past + today-so-far, summed per day from the recorder `change` buckets so each day matches HA Energy to
     //the watt-hour (no curve integration / gap interpolation, which inflates totals). The series spans the past
@@ -995,13 +990,11 @@ function computeDailyKwhTotalsUncached(host: ChartHost): Map<number, number>
     const changeSeries = host._pvChangeSeries;
     if (changeSeries && changeSeries.length > 0)
     {
-        const cursor = new Date(startMs);
-        cursor.setHours(0, 0, 0, 0);
+        const cursor = startOfDay(new Date(startMs));
         while (cursor.getTime() < endMsAbs)
         {
             const ds   = cursor.getTime();
-            const next = new Date(cursor);
-            next.setDate(next.getDate() + 1);
+            const next = addDays(cursor, 1);
             const kwh = sumChangeForDay(changeSeries, ds, next.getTime());
             if (kwh !== null)
             {

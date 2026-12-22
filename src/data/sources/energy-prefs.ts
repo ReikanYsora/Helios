@@ -6,6 +6,7 @@ import { HA_DAILY_TOTALS_TTL_MS, DAY_MS } from '../../core/config/constants';
 import { callWS } from '../ha-gateway';
 import { RequestCache } from '../request-cache';
 import { loadDurable, saveDurable } from '../durable-cache';
+import { startOfDay } from '../../core/time/timezone';
 
 
 export interface EnergyDefaults
@@ -300,11 +301,10 @@ async function fetchTodayKwhChange(host: HaDailyTotalsHost, statisticIds: string
     {
         return null;
     }
-    const midnight = new Date();
-    midnight.setHours(0, 0, 0, 0);
+    const midnight = startOfDay(new Date());
     const now = new Date();
     //Date stamp in the key so the cached value doesn't outlive its window at midnight rollover.
-    const cacheKey = `${midnight.getFullYear()}-${midnight.getMonth()}-${midnight.getDate()}|${[...statisticIds].sort().join('|')}`;
+    const cacheKey = `${midnight.getTime()}|${[...statisticIds].sort().join('|')}`;
     //The date-stamped key also persists today's total durably, so a reload or failure keeps the figure.
     const durableKey = `dt:${cacheKey}`;
     return _haDailyTotalsCache.get(cacheKey, async () =>
@@ -373,6 +373,13 @@ export async function refreshHaDailyTotals(host: HaDailyTotalsHost): Promise<voi
     }
 }
 
+
+//A static price, NaN when none is set. The dashboard writes an unset price as null, and Number(null) is 0: a home with no
+//price at all then paid zero, and one with a price entity carried a second, free tariff beside it.
+function priceNumber(v: unknown): number
+{
+    return v === null || v === undefined || v === '' ? NaN : Number(v);
+}
 
 //Parse `energy/get_prefs` into the arrays above. Each source contributes whichever meters the card consumes;
 //multi-source installs (split tariffs, separate import/export meters, multi-bank batteries) aggregate by sum at the
@@ -477,7 +484,7 @@ export function parseEnergyPrefs(prefs: {
             {
                 const meter = pickFirstString(f['stat_energy_from']);
                 const p = pickFirstString(f['entity_energy_price']);
-                const n = Number(f['number_energy_price']);
+                const n = priceNumber(f['number_energy_price']);
                 const hasPrice = !!p || Number.isFinite(n);
                 //Deduped: a dual-tariff grid's flows commonly share the SAME price entity (one live rate covering
                 //every tariff), which is not a multi-tariff price set at all: singlePrice (cost.ts) only bails to
@@ -516,7 +523,7 @@ export function parseEnergyPrefs(prefs: {
                     out.gridStatCompensations.push(costSensors?.[meter] ?? `${meter}_compensation`);
                 }
                 const p = pickFirstString(f['entity_energy_price_export']);
-                const n = Number(f['number_energy_price_export']);
+                const n = priceNumber(f['number_energy_price_export']);
                 if (p)
                 {
                     pushStrings(p, out.gridExportPrices);

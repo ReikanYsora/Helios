@@ -9,6 +9,7 @@ import { refreshHud, type HudHost } from '../hud/hud';
 import type { HeliosEngine } from '../scene/helios-engine';
 import type { ChartSeries } from '../charts/charts';
 import type { TimelineMode } from './timeline-modes';
+import { startOfDay } from '../core/time/timezone';
 
 
 //Bound pointer-handler references the host keeps so it can add/remove the same listener instance.
@@ -59,9 +60,7 @@ export function tick(host: TimelineHost): void
     //Day rollover: getTimelineRange() is computed off "today midnight - N past days", so crossing midnight must shift
     //the window by 24 h. Without this refetch the timeline stays stuck on the previous day's window until the next
     //weather push.
-    const dayRolledOver = next.getDate()     !== prev.getDate()
-        || next.getMonth()    !== prev.getMonth()
-        || next.getFullYear() !== prev.getFullYear();
+    const dayRolledOver = startOfDay(next).getTime() !== startOfDay(prev).getTime();
     host._now = next;
     if (dayRolledOver && host._engine)
     {

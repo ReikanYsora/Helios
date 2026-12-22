@@ -33,6 +33,7 @@ import {
 import { interpAt, pvValueAtTime } from '../data/series-sample';
 import { computeDailyKwhTotals } from '../charts/charts-generic';
 import { DAY_MS } from '../core/config/constants';
+import { displayTimeZone, startOfDay } from '../core/time/timezone';
 
 
 //Hover tooltip above the chart-card stack: the hover timestamp + one icon-coded row per series, plus the day's kWh
@@ -225,15 +226,13 @@ export function renderTimelineHoverTooltip(host: ChartHost): TemplateResult | ty
           spanDays <= 2.05  ? { hour: '2-digit', minute: '2-digit' }
               : spanDays <= 14.05 ? { weekday: 'short', hour: '2-digit', minute: '2-digit' }
                   :                     { weekday: 'short', day: 'numeric', month: 'short' };
-    const timeLabel  = new Intl.DateTimeFormat(haLanguage, timeOpts).format(atDate);
+    const timeLabel  = new Intl.DateTimeFormat(haLanguage, { ...timeOpts, timeZone: displayTimeZone() }).format(atDate);
 
     //Day total split observed/forecast by cursor-vs-"now" (not the day boundary), so later-today hours show the
     //full-day forecast and earlier hours the production so far. Today's past prefers recorder-backed
     //`_haSolarTodayKwh`, else local trapezoidal integration; future uses `computeDailyKwhTotals`.
-    const dayKey = new Date(atDate);
-    dayKey.setHours(0, 0, 0, 0);
-    const todayKey = new Date();
-    todayKey.setHours(0, 0, 0, 0);
+    const dayKey   = startOfDay(atDate);
+    const todayKey = startOfDay(new Date());
     const isToday        = dayKey.getTime() === todayKey.getTime();
     const isFutureCursor = atMs > Date.now();
     const dayTotals      = computeDailyKwhTotals(host);

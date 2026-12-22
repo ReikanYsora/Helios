@@ -7,6 +7,7 @@ import { getHomeCoords } from '../card/init';
 import { getSunPosition } from '../core/time/sun';
 import { resolveRangeMs } from './timeline-model';
 import type { ChartHost } from '../charts/charts';
+import { startOfDay, addDays } from '../core/time/timezone';
 
 
 //Binary-search the sun's altitude=0 crossing inside [dayStart, dayEnd] in the requested direction. Null during polar
@@ -97,9 +98,7 @@ function computeNightIntervals(host: ChartHost): { startPct: number; endPct: num
     interface Crossing { ms: number; kind: 'sunrise' | 'sunset' }
     const crossings: Crossing[] = [];
 
-    const cursor = new Date(startMs);
-    cursor.setHours(0, 0, 0, 0);
-    cursor.setDate(cursor.getDate() - 1);
+    let cursor = addDays(startOfDay(new Date(startMs)), -1);
     const walkEndMs = endMs + 24 * 60 * 60 * 1000;
     while (cursor.getTime() <= walkEndMs)
     {
@@ -115,7 +114,7 @@ function computeNightIntervals(host: ChartHost): { startPct: number; endPct: num
         {
             crossings.push({ ms: setT.getTime(), kind: 'sunset' });
         }
-        cursor.setDate(cursor.getDate() + 1);
+        cursor = addDays(cursor, 1);
     }
     crossings.sort((a, b) => a.ms - b.ms);
 
