@@ -1,7 +1,9 @@
-//Solar position and irradiance math: pure functions, no DOM/map. Validated against NOAA SPA over a year x 8 latitudes
-//(mean alt error 0.30°, az 0.36°, max alt ~1°), well under the fidelity needed for shadow direction and the W/m² estimate.
+//Solar position and irradiance math: pure functions, no DOM/map. The position follows the low-precision almanac formulas of
+//the US Naval Observatory, a hundredth of a degree through this century. Helios Forecast runs the same ones.
 
 import { DAY_MS } from '../config/constants';
+
+const J2000_MS = Date.UTC(2000, 0, 1, 12);
 
 //Sun altitude/azimuth (degrees, azimuth clockwise from north) at a UTC instant for a lat/lon point.
 //Single-entry cache: many render passes in one cycle (atmosphere, shadows, PV legend) ask for the same (time, home)
@@ -20,10 +22,17 @@ export function getSunPosition(date: Date, lat: number, lon: number):
 
     const D    = Math.PI / 180;
     const H    = date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600;
-    const doy  = Math.floor((date.getTime() - Date.UTC(date.getUTCFullYear(), 0, 0)) / DAY_MS);
-    const decl = 23.45 * Math.sin(D * (360 / 365) * (doy - 81));
-    const B    = D * (360 / 365) * (doy - 81);
-    const eot  = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+
+    //Days since J2000.0, then the sun along the ecliptic: mean longitude, mean anomaly, true longitude.
+    const n         = (date.getTime() - J2000_MS) / DAY_MS;
+    const meanLon   = (280.460 + 0.9856474 * n) % 360;
+    const anomaly   = D * (357.528 + 0.9856003 * n);
+    const ecliptic  = D * (meanLon + 1.915 * Math.sin(anomaly) + 0.020 * Math.sin(2 * anomaly));
+    const obliquity = D * (23.439 - 0.0000004 * n);
+    const decl      = Math.asin(Math.sin(obliquity) * Math.sin(ecliptic)) / D;
+    const ascension = Math.atan2(Math.cos(obliquity) * Math.sin(ecliptic), Math.cos(ecliptic)) / D;
+    //Equation of time, minutes. The double modulo keeps the difference in [-180, 180] for dates before 2000 too.
+    const eot       = 4 * ((((meanLon - ascension + 180) % 360) + 360) % 360 - 180);
 
     //Normalise hour angle to [-180°, 180°] so sign(ha) reliably gives AM/PM; without it, longitudes far from Greenwich
     //(NYC, Tokyo, Sydney) push ha out of range and flip the azimuth by up to 180°.

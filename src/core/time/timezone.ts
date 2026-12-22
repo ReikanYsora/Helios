@@ -35,7 +35,7 @@ export function setServerTimeZone(tz: string | undefined): void
     _offsetByUtcHour.clear();
     _fmt = next
         ? new Intl.DateTimeFormat('en-US', {
-            timeZone: next, hour12: false,
+            timeZone: next, hourCycle: 'h23',
             year: 'numeric', month: '2-digit', day: '2-digit',
             hour: '2-digit', minute: '2-digit', second: '2-digit',
         })

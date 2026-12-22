@@ -3,7 +3,7 @@
 
 
 import { TIMELINE_MAX_TICKS, HOUR_MS, DAY_MS } from '../core/config/constants';
-import { haUseAmPm } from '../core/format/format';
+import { hourCycle } from '../core/format/format';
 import { startOfDay, addDays, addMonths, isoWeekday, dayOfMonth, displayTimeZone } from '../core/time/timezone';
 
 export type TimelineKind = 'intraday' | 'days' | 'weeks' | 'months';
@@ -213,7 +213,7 @@ const timelineFormatterCache = new Map<string, Intl.DateTimeFormat>();
 
 function timelineFormatterFor(kind: TimelineKind, lang: string | undefined, opts: Intl.DateTimeFormatOptions): Intl.DateTimeFormat
 {
-    const key = `${lang ?? ''}|${kind}|${opts.timeZone ?? ''}|${opts.hour12 ?? ''}`;
+    const key = `${lang ?? ''}|${kind}|${opts.timeZone ?? ''}|${opts.hourCycle ?? ''}`;
     let f = timelineFormatterCache.get(key);
     if (!f)
     {
@@ -236,7 +236,7 @@ export function formatTimelineLabel(kind: TimelineKind, d: Date, hass?: { langua
 {
     const lang = (hass?.language as string | undefined) || undefined;
     const opts: Intl.DateTimeFormatOptions =
-          kind === 'intraday' ? { hour: '2-digit', minute: '2-digit', hour12: hass?.locale ? haUseAmPm(hass.locale) : undefined }
+          kind === 'intraday' ? { hour: '2-digit', minute: '2-digit', hourCycle: hass?.locale ? hourCycle(hass.locale) : undefined }
               : kind === 'days'     ? { weekday: 'short' }
                   : kind === 'weeks'    ? { day: 'numeric', month: 'short' }
                       :                       { month: 'short' };

@@ -44,6 +44,8 @@ for. Nothing changes on a card you have already set up: every new option is off 
 
 - Buildings with a courtyard keep it (#446).
 - Times and days follow the server's time zone when that is what your profile asks for (#447).
+- The sun is where it really is. The formula left it up to one degree too low in spring and autumn, which tilted the arc and
+  lengthened the shadows, and moved sunrise by a few minutes.
 - The hours under the timeline follow the 12 or 24 hour choice of your profile, as the rest of the card did.
 - Locking the camera from the editor keeps the view of the preview you were turning (#456, by @DO6DD).
 

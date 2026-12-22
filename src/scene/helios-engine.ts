@@ -1440,13 +1440,15 @@ export class HeliosEngine
         const y      = clientY - box.top;
         const opts   = { realSize: buildingRealSize(this.cfg), fixedHeightM: buildingFixedHeightM(this.cfg) };
         const radius = this._buildingRadiusMeters();
+        const added  = this._configPoints('home-buildings');
         let hit: RawBuilding | null = null;
         let near = -Infinity;
         for (const b of raw)
         {
-            if (b.distanceM > radius)
+            //One the user added is drawn wherever it stands, so it can be taken out from there too.
+            if (b.distanceM > radius && !added.some(([east, north]) => pointInPolygon(east, north, b.footprint)))
             {
-                break;
+                continue;
             }
             //Roof, mid-wall, foot: near enough to the drawn prism for a finger.
             const h     = buildingHeightM(b, opts);

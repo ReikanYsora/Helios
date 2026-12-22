@@ -71,7 +71,7 @@ const _amPmMemo = new Map<string, boolean>();
 
 //HA's am/pm decision: the user's explicit 12/24-hour choice from hass.locale.time_format, falling back to the
 //language/system default by probing the runtime, so a time we format reads exactly as the rest of the dashboard does.
-export function haUseAmPm(locale: { time_format?: string; language?: string } | undefined): boolean
+function haUseAmPm(locale: { time_format?: string; language?: string } | undefined): boolean
 {
     const tf = locale?.time_format;
     if (tf === '12')
@@ -102,6 +102,13 @@ export function haUseAmPm(locale: { time_format?: string; language?: string } | 
     return cached;
 }
 
+//The same choice for Intl. Named by its cycle and not by hour12: false, which older browsers, the ones wall tablets run,
+//read as a day that ends at 24:00 instead of starting at 00:00.
+export function hourCycle(locale: { time_format?: string; language?: string } | undefined): 'h12' | 'h23'
+{
+    return haUseAmPm(locale) ? 'h12' : 'h23';
+}
+
 //Cache Intl.DateTimeFormat instances by locale + the caller's options shape, mirroring the number-format memo above.
 const _dateTimeFormatMemo = new Map<string, Intl.DateTimeFormat>();
 
@@ -122,7 +129,7 @@ function getHaDateTimeFormat(locale: string | undefined, opts: Intl.DateTimeForm
 function formatWithHaLocale(hass: HassLike, date: Date, opts: Intl.DateTimeFormatOptions): string
 {
     const locale = hass?.locale as { time_format?: string; language?: string } | undefined;
-    const withAmPm: Intl.DateTimeFormatOptions = { ...opts, hour12: haUseAmPm(locale), timeZone: displayTimeZone() };
+    const withAmPm: Intl.DateTimeFormatOptions = { ...opts, hourCycle: hourCycle(locale), timeZone: displayTimeZone() };
     try
     {
         return getHaDateTimeFormat(locale?.language, withAmPm).format(date);

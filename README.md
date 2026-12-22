@@ -229,3 +229,7 @@ HELIOS, an energy visualisation card for Home Assistant.
 Copyright (C) 2026 Jérôme CREMOUX (ReikanYsora).
 
 Licensed under the GNU General Public License v3.0, see [LICENSE](LICENSE).
+
+---
+
+Helios is built by ReikanYsora, in partnership with AI (Claude). Every decision, and every release, is mine.

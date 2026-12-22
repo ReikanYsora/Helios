@@ -5,7 +5,7 @@ import type { TemplateResult } from 'lit';
 import { html, nothing } from 'lit';
 import { valueDecimals, powerUnit, energyUnit, irradianceUnit } from '../core/config/helios-config';
 import { consumptionLoad } from '../core/energy';
-import { energySolarColor, energyGridColor, energyBatteryColor, haUseAmPm, formatPower, formatIrradiance, formatEnergyKwh, formatTemperature, pvNormalizeToWatts, cssHex, formatHaDateTime, deviceColorByIndex } from '../core/format/format';
+import { energySolarColor, energyGridColor, energyBatteryColor, hourCycle, formatPower, formatIrradiance, formatEnergyKwh, formatTemperature, pvNormalizeToWatts, cssHex, formatHaDateTime, deviceColorByIndex } from '../core/format/format';
 import { chipSlotColor, chipSlotIcon } from '../core/config/chip-appearance';
 import { valueAt } from '../data/unifiedStore';
 import { wattsAtFromChangeSeries, type ChangeBucket } from '../data/sources/energy-stats';
@@ -222,10 +222,10 @@ export function renderTimelineHoverTooltip(host: ChartHost): TemplateResult | ty
     //Header granularity follows the window: intraday shows the time, a multi-day span adds the weekday, and a
     //month span shows the calendar day, so you always know when you are.
     const spanDays  = rangeMs / DAY_MS;
-    const hour12 = haUseAmPm(host.hass?.locale);
+    const cycle     = hourCycle(host.hass?.locale);
     const timeOpts: Intl.DateTimeFormatOptions =
-          spanDays <= 2.05  ? { hour: '2-digit', minute: '2-digit', hour12 }
-              : spanDays <= 14.05 ? { weekday: 'short', hour: '2-digit', minute: '2-digit', hour12 }
+          spanDays <= 2.05  ? { hour: '2-digit', minute: '2-digit', hourCycle: cycle }
+              : spanDays <= 14.05 ? { weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: cycle }
                   :                     { weekday: 'short', day: 'numeric', month: 'short' };
     const timeLabel  = new Intl.DateTimeFormat(haLanguage, { ...timeOpts, timeZone: displayTimeZone() }).format(atDate);
 
