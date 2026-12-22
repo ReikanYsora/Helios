@@ -104,6 +104,10 @@ export const lt: Translations = {
     alwaysDaylightHint:
       "Scena lieka apšviesta kaip vidury dienos, net naktį. Saulė, jos laikai ir visos vertės lieka tikros.",
     sunChipModeForecast: "Saulės prognozė",
+    pickBuildings: "Pasirinkti namo pastatus",
+    pickBuildingsDone: "Baigta",
+    pickBuildingsHint:
+      "Tada peržiūroje palieskite pastatą, kad pridėtumėte jį prie namo arba pašalintumėte.",
     displayUpdateFrequency: "Grafiko detalumas",
     displayUpdateFrequencyHelp:
       "Kiek taškų per valandą piešia grafikai. Patys duomenys visada yra Home Assistant 5 minučių statistika; tai valdo tik tai, kaip tankiai braižoma kreivė: 1 = vienas taškas per valandą (lygiausia, lengviausia atvaizduoti), 6 = vienas taškas kas 10 minučių (visas detalumas, sunkiausia). Numatytasis 4 = taškas kas 15 minučių. Sumažink jį senesniuose ar lėtesniuose įrenginiuose, kad sumažintum atvaizdavimo sąnaudas. Prognozės kreivė laikosi to paties tempo, todėl smulkesnis nustatymas taip pat atskleidžia trumpus šešėlių kritimus (medis, pusvalandį temdantis gamybą), kuriuos valandinė kreivė peršoka.",

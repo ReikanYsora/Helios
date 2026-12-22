@@ -104,6 +104,10 @@ export const pl: Translations = {
     alwaysDaylightHint:
       "Scena pozostaje oświetlona jak w środku dnia, także w nocy. Słońce, jego godziny i wszystkie wartości pozostają prawdziwe.",
     sunChipModeForecast: "Prognoza solarna",
+    pickBuildings: "Wybierz budynki domu",
+    pickBuildingsDone: "Gotowe",
+    pickBuildingsHint:
+      "Następnie dotknij budynku w podglądzie, aby dodać go do domu lub usunąć.",
     displayUpdateFrequency: "Szczegółowość wykresu",
     displayUpdateFrequencyHelp:
       "Ile punktów na godzinę rysują wykresy. Same dane to zawsze 5-minutowe statystyki Home Assistant - to ustawienie kontroluje jedynie, jak gęsto rysowana jest krzywa: 1 = jeden punkt na godzinę (najgładsze, najlżejsze do renderowania), 6 = jeden punkt co 10 minut (pełen szczegół, najcięższe). Domyślnie 4 = punkt co 15 minut. Zmniejsz na starszych lub wolniejszych urządzeniach, aby obniżyć koszt renderowania. Krzywa prognozy podąża za tym samym rytmem, więc drobniejsze ustawienie pozwala też uchwycić krótkie spadki od cienia (drzewo zasłaniające produkcję przez pół godziny), które krzywa godzinowa pomija.",

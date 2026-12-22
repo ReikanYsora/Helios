@@ -14,6 +14,9 @@ for. Nothing changes on a card you have already set up: every new option is off 
 
 ### New
 
+- **Choose which buildings are your home** (#480). In the editor, *Choose the home's buildings*, then tap them in the
+  preview: a garden house across the lawn comes in, the neighbour's half of the house goes out. It also helps when the
+  map has no building at your address.
 - **Always daylight** (#478). Keeps the scene lit as in full day, for wall screens and winter evenings. The sun and every
   value stay true.
 - **The solar forecast on the sun chip** (#475), next to irradiance and sun position.

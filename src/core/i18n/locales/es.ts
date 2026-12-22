@@ -104,6 +104,10 @@ export const es: Translations = {
     alwaysDaylightHint:
       "Mantiene la escena iluminada como en pleno día, también de noche. El sol, sus horas y todos los valores siguen siendo reales.",
     sunChipModeForecast: "Previsión solar",
+    pickBuildings: "Elegir los edificios de la casa",
+    pickBuildingsDone: "Listo",
+    pickBuildingsHint:
+      "Después toca un edificio en la vista previa para añadirlo a la casa o quitarlo.",
     displayUpdateFrequency: "Detalle del gráfico",
     displayUpdateFrequencyHelp:
       "Cuántos puntos por hora dibujan los gráficos. Los datos en sí siempre son las estadísticas de 5 minutos de Home Assistant; esto solo controla la densidad del trazado de la curva: 1 = un punto por hora (lo más suave, lo más ligero de renderizar), 6 = un punto cada 10 minutos (detalle máximo, lo más pesado). Por defecto 4 = un punto cada 15 minutos. Bájalo en dispositivos antiguos o lentos para reducir el coste de renderizado. La curva de previsión sigue la misma cadencia, así que un ajuste más fino también revela las bajadas cortas por sombra (un árbol que corta la producción media hora) que una curva horaria pasa por alto.",

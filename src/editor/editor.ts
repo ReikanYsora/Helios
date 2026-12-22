@@ -47,6 +47,7 @@ import
     mapColorKey,
     mapShowKey,
     type MapThemeMode,
+    buildingPoints,
 } from '../core/config/helios-config';
 import { CHIP_SLOTS, chipSlotColor, chipSlotIcon, type ChipSlot } from '../core/config/chip-appearance';
 import { defaultGroundPalette, GROUND_LAYER_KEYS, type GroundLayerKey } from '../scene/ground-render';
@@ -93,6 +94,13 @@ export class HeliosCardEditor extends LitElement
     //the user turns on the camera lock. Null until the preview has published a pose (fires on init + every move).
     private _livePose: { bearing: number; pitch: number } | null = null;
     private _activeCameraPreview: CameraPreviewElement | null = null;
+    //While on, a tap on a building of the preview adds it to the home or takes it out.
+    @state() private _pickingBuildings = false;
+    private _pickStart: { x: number; y: number } | null = null;
+    private readonly _onPickBuildingsClick = (): void =>
+    {
+        this._pickingBuildings = !this._pickingBuildings;
+    };
     //Whether the map had a footprint at the home point, as the live preview last reported it. Undefined until
     //it has settled, so the status line appears only once there is an answer to give.
     @state() private _homeMissing?: boolean;
@@ -123,7 +131,47 @@ export class HeliosCardEditor extends LitElement
             && (!this._cfg['cache-id'] || card.config?.['cache-id'] === this._cfg['cache-id']))
         {
             this._activeCameraPreview = card;
+            this._pickStart = this._pickingBuildings ? { x: e.clientX, y: e.clientY } : null;
         }
+    };
+    //A press that did not move: a drag still turns the scene.
+    private readonly _onPreviewPointerUp = (e: PointerEvent): void =>
+    {
+        const start = this._pickStart;
+        this._pickStart = null;
+        if (!start || !this._pickingBuildings || Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6)
+        {
+            return;
+        }
+        const hit = this._activeCameraPreview?._engine?.pickBuilding(e.clientX, e.clientY);
+        if (!hit || hit.main)
+        {
+            return;
+        }
+        const list = (key: 'home-buildings' | 'home-buildings-excluded'): string[] => buildingPoints(this._cfg, key).map((p) => `${p.lat},${p.lon}`);
+        const inc  = list('home-buildings').filter((_p, i) => !hit.included.includes(i));
+        const exc  = list('home-buildings-excluded').filter((_p, i) => !hit.excluded.includes(i));
+        if (hit.isHome && hit.included.length === 0)
+        {
+            exc.push(hit.point);
+        }
+        else if (!hit.isHome && hit.excluded.length === 0)
+        {
+            inc.push(hit.point);
+        }
+        const next = { ...this._cfg } as Record<string, unknown>;
+        for (const [key, points] of [['home-buildings', inc], ['home-buildings-excluded', exc]] as const)
+        {
+            if (points.length > 0)
+            {
+                next[key] = points;
+            }
+            else
+            {
+                delete next[key];
+            }
+        }
+        this._commit(next);
     };
     private _activeCameraPose(): { bearing: number; pitch: number } | null
     {
@@ -157,6 +205,8 @@ export class HeliosCardEditor extends LitElement
         window.removeEventListener('helios-camera-pose', this._onCameraPose);
         window.removeEventListener('helios-home-building', this._onHomeBuilding);
         window.removeEventListener('pointerdown', this._onPreviewPointerDown, true);
+        window.removeEventListener('pointerup', this._onPreviewPointerUp, true);
+        this._pickingBuildings = false;
         this._activeCameraPreview = null;
         unsubscribeEnergyPrefs(this as unknown as EnergyPrefsHost);
         for (const t of this._sliderDebounce.values())
@@ -245,6 +295,7 @@ export class HeliosCardEditor extends LitElement
         window.addEventListener('helios-camera-pose', this._onCameraPose);
         window.addEventListener('helios-home-building', this._onHomeBuilding);
         window.addEventListener('pointerdown', this._onPreviewPointerDown, true);
+        window.addEventListener('pointerup', this._onPreviewPointerUp, true);
         this._ensureEntityPicker();
         subscribeEnergyPrefs(this as unknown as EnergyPrefsHost);
     }
@@ -1459,6 +1510,14 @@ export class HeliosCardEditor extends LitElement
         : nothing}
                 ${this._renderSlider('building-cluster-radius', t.editor.buildingClusterRadius, 0, 100, 1, DEFAULT_BUILDING_CLUSTER_RADIUS_M, ' m')}
                 <div class="hint">${t.editor.buildingClusterRadiusHelp}</div>
+                <div class="hint">${t.editor.pickBuildingsHint}</div>
+                ${this._renderActionButton({
+        icon: this._pickingBuildings ? 'mdi:check' : 'mdi:cursor-default-click-outline',
+        label: this._pickingBuildings ? t.editor.pickBuildingsDone : t.editor.pickBuildings,
+        color: 'var(--primary-color, #03a9f4)',
+        onClick: this._onPickBuildingsClick,
+        filled: this._pickingBuildings,
+    })}
                 ${this._renderSlider('building-opacity', t.editor.buildingOpacity, 0, 1, 0.05, DEFAULT_BUILDING_OPACITY)}
                 <div class="hint">${t.editor.buildingsHint}</div>
                 ${this._renderColorPicker('building-color', t.editor.buildingColor, t.editor.buildingColorHelp, 'grey')}

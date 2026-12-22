@@ -96,6 +96,10 @@ export const en: Translations = {
     alwaysDaylightHint:
       "Keep the scene lit as in full day, at night too. The sun, its times and every value stay true.",
     sunChipModeForecast: "Solar forecast",
+    pickBuildings: "Choose the home's buildings",
+    pickBuildingsDone: "Done",
+    pickBuildingsHint:
+      "Then tap a building in the preview to add it to your home, or to take it out.",
     powerUnit: "Power unit",
     powerUnitHelp:
       "Unit for every power readout on the card (chips, graph tooltips). Energy follows it by default too (kW pairs with kWh, W with Wh), unless you set an energy unit of its own below. Adaptive picks the unit value by value: watts below a kilowatt, kilowatts above.",

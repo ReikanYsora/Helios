@@ -216,3 +216,32 @@ export function pointInPolygon(x: number, y: number, polygon: Point[]): boolean
     }
     return inside;
 }
+
+//A point well inside a ring, even a hollow or L-shaped one whose centroid falls outside: the middle of the widest span
+//found on a few horizontal cuts.
+export function interiorPoint(polygon: Point[]): Point
+{
+    const ys  = polygon.map((p) => p[1]);
+    const min = Math.min(...ys);
+    const max = Math.max(...ys);
+    let best: Point = polygon[0];
+    let width = 0;
+    for (let k = 1; k < 16; k++)
+    {
+        const y  = min + (max - min) * k / 16;
+        const xs = polygon.flatMap(([ax, ay], i) =>
+        {
+            const [bx, by] = polygon[(i + 1) % polygon.length];
+            return (ay > y) !== (by > y) ? [(bx - ax) * (y - ay) / (by - ay) + ax] : [];
+        }).sort((a, b) => a - b);
+        for (let i = 0; i + 1 < xs.length; i += 2)
+        {
+            if (xs[i + 1] - xs[i] > width)
+            {
+                width = xs[i + 1] - xs[i];
+                best  = [(xs[i] + xs[i + 1]) / 2, y];
+            }
+        }
+    }
+    return best;
+}

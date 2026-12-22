@@ -104,6 +104,10 @@ export const cs: Translations = {
     alwaysDaylightHint:
       "Scéna zůstává osvětlená jako za bílého dne, i v noci. Slunce, jeho časy a všechny hodnoty zůstávají skutečné.",
     sunChipModeForecast: "Solární předpověď",
+    pickBuildings: "Vybrat budovy domu",
+    pickBuildingsDone: "Hotovo",
+    pickBuildingsHint:
+      "Potom klepněte na budovu v náhledu a přidejte ji k domu, nebo ji odeberte.",
     displayUpdateFrequency: "Detail grafu",
     displayUpdateFrequencyHelp:
       "Kolik bodů za hodinu grafy vykreslí. Samotná data jsou vždy 5minutové statistiky Home Assistant; tohle řídí jen to, jak hustě je křivka vykreslena: 1 = jeden bod za hodinu (nejhladší, nejlehčí na vykreslení), 6 = jeden bod každých 10 minut (plný detail, nejnáročnější). Výchozí 4 = bod každých 15 minut. Sniž to na starších nebo pomalejších zařízeních, abys snížil náročnost vykreslování. Křivka předpovědi sleduje stejný rytmus, takže jemnější nastavení rozliší i krátké poklesy stínem (strom zastiňující výrobu na půl hodiny), které hodinová křivka přeskočí.",

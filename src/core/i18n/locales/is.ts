@@ -104,6 +104,10 @@ export const isLocale: Translations = {
     alwaysDaylightHint:
       "Heldur senunni upplýstri eins og um hábjartan dag, líka á nóttunni. Sólin, tímar hennar og öll gildi haldast rétt.",
     sunChipModeForecast: "Sólarspá",
+    pickBuildings: "Velja byggingar hússins",
+    pickBuildingsDone: "Lokið",
+    pickBuildingsHint:
+      "Ýttu síðan á byggingu í forskoðuninni til að bæta henni við húsið eða fjarlægja hana.",
     displayUpdateFrequency: "Nákvæmni grafs",
     displayUpdateFrequencyHelp:
       "Hversu marga punkta á klukkustund gröfin teikna. Gögnin sjálf eru alltaf 5 mínútna tölfræði Home Assistant; þetta stýrir aðeins hversu þétt ferillinn er teiknaður: 1 = einn punktur á klukkustund (sléttast, léttast að myndgera), 6 = einn punktur á 10 mínútna fresti (full nákvæmni, þyngst). Sjálfgefið 4 = punktur á 15 mínútna fresti. Lækkaðu hann á eldri eða hægari tækjum til að minnka myndgerðarkostnað. Spáferillinn fylgir sama takti, svo fínni stilling sýnir einnig stuttar skuggadýfur (tré sem skyggir á framleiðsluna í hálftíma) sem klukkustundarferill stígur yfir.",

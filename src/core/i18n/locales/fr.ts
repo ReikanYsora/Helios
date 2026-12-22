@@ -109,6 +109,10 @@ export const fr: Translations = {
     alwaysDaylightHint:
       "Garde la scène éclairée comme en plein jour, même la nuit. Le soleil, ses heures et toutes les valeurs restent justes.",
     sunChipModeForecast: "Prévision solaire",
+    pickBuildings: "Choisir les bâtiments de la maison",
+    pickBuildingsDone: "Terminé",
+    pickBuildingsHint:
+      "Touchez ensuite un bâtiment dans l'aperçu pour l'ajouter à la maison, ou l'en retirer.",
     powerUnit: "Unité de puissance",
     powerUnitHelp:
       "Unité de tous les affichages de puissance de la carte (chips, infobulles du graphe). Par défaut, l'énergie suit aussi (kW va avec kWh, W avec Wh), sauf si vous choisissez sa propre unité ci-dessous. Adaptatif choisit l'unité valeur par valeur : des watts sous le kilowatt, des kilowatts au-dessus.",

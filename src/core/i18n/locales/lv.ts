@@ -104,6 +104,10 @@ export const lv: Translations = {
     alwaysDaylightHint:
       "Aina paliek izgaismota kā dienas vidū, arī naktī. Saule, tās laiki un visas vērtības paliek patiesas.",
     sunChipModeForecast: "Saules prognoze",
+    pickBuildings: "Izvēlēties mājas ēkas",
+    pickBuildingsDone: "Gatavs",
+    pickBuildingsHint:
+      "Pēc tam priekšskatījumā pieskarieties ēkai, lai to pievienotu mājai vai noņemtu.",
     displayUpdateFrequency: "Grafika detalizācija",
     displayUpdateFrequencyHelp:
       "Cik punktu stundā grafiki zīmē. Paši dati vienmēr ir Home Assistant 5 minūšu statistika, tas tikai kontrolē, cik blīvi līkne tiek zīmēta: 1 = viens punkts stundā (gludākais, vieglākais renderēšanai), 6 = viens punkts ik pēc 10 minūtēm (pilna detalizācija, smagākais). Noklusējums 4 = punkts ik pēc 15 minūtēm. Samazini to vecākās vai lēnākās ierīcēs, lai samazinātu renderēšanas izmaksas. Prognozes līkne seko tam pašam tempam, tāpēc smalkāks iestatījums atklāj arī īsus ēnu kritumus (koks, kas pusstundu aizēno ražošanu), kuriem stundas līkne pāriet pāri.",

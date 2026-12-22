@@ -104,6 +104,10 @@ export const ro: Translations = {
     alwaysDaylightHint:
       "Pastreaza scena luminata ca in plina zi, si noaptea. Soarele, orele lui si toate valorile raman reale.",
     sunChipModeForecast: "Prognoza solara",
+    pickBuildings: "Alege cladirile casei",
+    pickBuildingsDone: "Gata",
+    pickBuildingsHint:
+      "Apoi atinge o cladire in previzualizare pentru a o adauga la casa sau a o scoate.",
     displayUpdateFrequency: "Detaliul graficului",
     displayUpdateFrequencyHelp:
       "Cate puncte pe ora deseneaza graficele. Datele in sine sunt intotdeauna statisticile de 5 minute ale Home Assistant; aceasta controleaza doar cat de dens este trasata curba: 1 = un punct pe ora (cel mai neted, cel mai usor de redat), 6 = un punct la fiecare 10 minute (detaliu complet, cel mai greu). Implicit 4 = un punct la fiecare 15 minute. Coboara-l pe dispozitive mai vechi sau mai lente pentru a reduce costul redarii. Curba de prognoza urmeaza aceeasi cadenta, asa ca o setare mai fina rezolva si scaderile scurte de umbra (un copac care taie productia o jumatate de ora) pe care o curba orara le sare.",

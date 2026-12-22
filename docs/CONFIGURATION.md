@@ -85,6 +85,8 @@ The visual editor exposes every option below. Direct YAML editing also works.
 | `building-real-size` | boolean | `true` | Extrude buildings to their real OSM heights (capped). When `false`, every building uses the fixed `building-height` prism. |
 | `building-height` | 3-10 m | `6` | Fixed prism height used when `building-real-size` is `false`. |
 | `building-cluster-radius` | 0-100 m | `0` | Buildings within this distance of the home (or touching it) join the home group at full opacity. Use it to attach garages / verandas to the house. |
+| `home-buildings` | list of `"lat,lon"` | none | Buildings added to the home, each named by a point that falls inside it, however far it stands. In the editor: *Choose the home's buildings*, then tap them in the preview. |
+| `home-buildings-excluded` | list of `"lat,lon"` | none | Buildings kept out of the home when `building-cluster-radius` would take them, such as the other half of a semi-detached house. Set the same way. |
 | `building-opacity` | 0-1 | `0.5` | Opacity of the surrounding buildings. The home (and its cluster) always stays at full opacity. |
 | `building-color` | color | `grey` | Optional base tone for the surrounding buildings (an HA colour token or a hex). |
 | `shadows-enabled` | boolean | `true` | Master toggle for the cast ground shadows (projected from the building footprints). |

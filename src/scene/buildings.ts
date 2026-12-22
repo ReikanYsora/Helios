@@ -352,6 +352,20 @@ export interface InterpretBuildingsOptions
     realSize:       boolean;
     fixedHeightM:   number;
     clusterRadiusM: number;
+    //Local-metre points the user named: the buildings they fall in join the home, or stay out of it.
+    include?:       Point[];
+    exclude?:       Point[];
+}
+
+//Drawn height of a footprint under the current options.
+export function buildingHeightM(b: RawBuilding, opts: Pick<InterpretBuildingsOptions, 'realSize' | 'fixedHeightM'>): number
+{
+    return opts.realSize ? Math.min(REAL_HEIGHT_CAP_M, b.osmHeightM ?? REAL_HEIGHT_FALLBACK_M) : opts.fixedHeightM;
+}
+
+function holdsAny(b: { footprint: Point[] }, points: Point[] | undefined): boolean
+{
+    return (points ?? []).some(([x, y]) => pointInPolygon(x, y, b.footprint));
 }
 
 //Turn option-independent RawBuilding[] into render-ready Building[] per the options. Pure and cheap: filter
@@ -467,15 +481,16 @@ export function interpretBuildings(
     {
         kept = [raw[0]];
     }
+    //A building the user picked is drawn wherever it ranks.
+    const picked = raw.filter((b) => holdsAny(b, opts.include));
+    kept = [...kept, ...picked.filter((b) => !kept.includes(b))];
 
     //Per-building height: real OSM heights (capped, with a fallback for untagged buildings) when realSize is
     //on, else a uniform fixed prism. isHome resolved below.
     const buildings: Building[] = kept.map((b) => ({
         footprint: b.footprint,
-        height:    opts.realSize
-            ? Math.min(REAL_HEIGHT_CAP_M, b.osmHeightM ?? REAL_HEIGHT_FALLBACK_M)
-            : opts.fixedHeightM,
-        isHome:    false,
+        height:    buildingHeightM(b, opts),
+        isHome:    holdsAny(b, opts.include),
         centerX:   b.centerX,
         centerY:   b.centerY,
         holes:     b.holes,
@@ -486,10 +501,10 @@ export function interpretBuildings(
     //nearest neighbour first in the list, and marking it home used to draw somebody else's roof under the sun
     //arc, off-centre against a HUD that is centred correctly. Past the threshold the home becomes the generic
     //box at the centre and the real footprints stay as what they are, neighbours: the street still reads
-    //true, and only the house the map is missing says so.
+    //true, and only the house the map is missing says so. Unless the user said which building it is.
     if (kept[0].distanceM > HOME_MATCH_MAX_M)
     {
-        return mergeSameHeight([fallbackHouse(), ...buildings]);
+        return mergeSameHeight(picked.length > 0 ? buildings : [fallbackHouse(), ...buildings]);
     }
 
     //Mark the home: the smallest-distanceM building (first after the sort), then every other kept building
@@ -502,7 +517,7 @@ export function interpretBuildings(
     {
         for (let i = 0; i < buildings.length; i++)
         {
-            if (i === homeIdx)
+            if (i === homeIdx || holdsAny(buildings[i], opts.exclude))
             {
                 continue;
             }

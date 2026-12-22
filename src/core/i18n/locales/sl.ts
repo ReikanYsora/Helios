@@ -104,6 +104,10 @@ export const sl: Translations = {
     alwaysDaylightHint:
       "Prizor ostane osvetljen kot sredi dneva, tudi ponoči. Sonce, njegovi časi in vse vrednosti ostanejo resnični.",
     sunChipModeForecast: "Sončna napoved",
+    pickBuildings: "Izberi stavbe doma",
+    pickBuildingsDone: "Končano",
+    pickBuildingsHint:
+      "Nato se v predogledu dotaknite stavbe, da jo dodate domu ali odstranite.",
     displayUpdateFrequency: "Podrobnost grafa",
     displayUpdateFrequencyHelp:
       "Koliko točk na uro izrišejo grafi. Sami podatki so vedno 5-minutne statistike Home Assistant; to nadzira le, kako gosto je narisana krivulja: 1 = ena točka na uro (najbolj gladko, najlažje za izris), 6 = ena točka vsakih 10 minut (polna podrobnost, najtežje). Privzeto 4 = točka vsakih 15 minut. Zniži na starejših ali počasnejših napravah, da zmanjšaš stroške izrisa. Krivulja napovedi sledi istemu ritmu, zato finejša nastavitev razloči tudi kratke padce zaradi sence (drevo, ki za pol ure zakrije proizvodnjo), ki jih urna krivulja preskoči.",

@@ -1,10 +1,11 @@
 import { SceneRenderer } from './renderer';
 import { renderDayCurve, type DayCurveInput as CurveInput, type DayCurveScene } from './day-curve';
 import type { Building, RawBuilding } from './buildings';
+import { interiorPoint, pointInPolygon } from '../core/render-kit/geometry';
 import { getSunPosition, computePvPercent, computeIrradianceWm2 } from '../core/time/sun';
 import { getMoonPosition, getMoonPhase } from '../core/time/moon';
 import { fetchHomePointData, clearWeatherCache, type SampleHourly } from '../data/weather';
-import { fetchRawBuildings, interpretBuildings, clearBuildingsLocationCache } from './buildings';
+import { fetchRawBuildings, interpretBuildings, buildingHeightM, clearBuildingsLocationCache } from './buildings';
 import { arrayTileCorners, arrayIncidence, arrayStandHeight, type ArrayLine } from './array-markers';
 import { PERSPECTIVE, NEAR_PLANE } from './projection';
 import type { Point } from '../core/render-kit/geometry';
@@ -21,7 +22,7 @@ import {
     ARRAY_TILE_W_PX, ARRAY_TILE_L_PX, ARRAY_TILE_LIFT_M, DEG,
     SHARED_FETCH_CACHE_TTL_MS, AUTO_ROTATE_DEG_PER_SEC, AUTO_ROTATE_INACTIVITY_MS,
     BUILDINGS_REFETCH_DELAY_MS, METRES_PER_DEGREE, DAY_MS,
-    RATE_LIMIT_BACKOFF_MS, OTHER_ERROR_BACKOFF_MS, DAYLIGHT_ALTITUDE_DEG } from '../core/config/constants';
+    RATE_LIMIT_BACKOFF_MS, OTHER_ERROR_BACKOFF_MS, HOME_MATCH_MAX_M, DAYLIGHT_ALTITUDE_DEG } from '../core/config/constants';
 import
 {
     type HeliosConfig,
@@ -39,6 +40,7 @@ import
     mapLayerVisible,
     degradedRender,
     alwaysDaylight,
+    buildingPoints,
 } from '../core/config/helios-config';
 import { isDarkFromCss, cssHex, resolveUiColor } from '../core/format/format';
 import { startOfDay } from '../core/time/timezone';
@@ -1411,8 +1413,68 @@ export class HeliosEngine
             realSize:       buildingRealSize(this.cfg),
             fixedHeightM:   buildingFixedHeightM(this.cfg),
             clusterRadiusM: this._buildingClusterRadiusMeters(),
+            include:        this._configPoints('home-buildings'),
+            exclude:        this._configPoints('home-buildings-excluded'),
         });
         this._pushRenderableSources();
+    }
+
+    private _configPoints(key: 'home-buildings' | 'home-buildings-excluded'): Point[]
+    {
+        const perLon = METRES_PER_DEGREE * Math.cos(this.homeLat * Math.PI / 180);
+        return buildingPoints(this.cfg, key).map(({ lat, lon }) => [(lon - this.homeLon) * perLon, (lat - this.homeLat) * METRES_PER_DEGREE]);
+    }
+
+    //The building drawn under a point of the card (client px), for the editor's picker, or null. `main` is the one
+    //the card sits on, which is always the home. The two lists hold the configured points that fall inside it.
+    public pickBuilding(clientX: number, clientY: number): { point: string; isHome: boolean; main: boolean; included: number[]; excluded: number[] } | null
+    {
+        const box = this._dragRotateHandlers?.canvas.getBoundingClientRect();
+        const raw = this._buildingsRaw;
+        if (!box || !raw || raw.length === 0 || !this._renderer)
+        {
+            return null;
+        }
+        const camera = this._renderer.camera;
+        const x      = clientX - box.left;
+        const y      = clientY - box.top;
+        const opts   = { realSize: buildingRealSize(this.cfg), fixedHeightM: buildingFixedHeightM(this.cfg) };
+        const radius = this._buildingRadiusMeters();
+        let hit: RawBuilding | null = null;
+        let near = -Infinity;
+        for (const b of raw)
+        {
+            if (b.distanceM > radius)
+            {
+                break;
+            }
+            //Roof, mid-wall, foot: near enough to the drawn prism for a finger.
+            const h     = buildingHeightM(b, opts);
+            const depth = camera.project3(b.centerX, b.centerY, 0).depth;
+            if (depth > near && [h, h / 2, 0].some((up) => pointInPolygon(x, y, b.footprint.map(([east, north]) => camera.project(east, north, up)))))
+            {
+                hit = b; near = depth;
+            }
+        }
+        if (!hit)
+        {
+            return null;
+        }
+        const inside = (key: 'home-buildings' | 'home-buildings-excluded'): number[] =>
+            this._configPoints(key).flatMap(([east, north], i) => (pointInPolygon(east, north, hit!.footprint) ? [i] : []));
+        const [east, north] = interiorPoint(hit.footprint);
+        const perLon = METRES_PER_DEGREE * Math.cos(this.homeLat * Math.PI / 180);
+        const included = inside('home-buildings');
+        const excluded = inside('home-buildings-excluded');
+        const main     = hit === raw[0] && hit.distanceM <= HOME_MATCH_MAX_M;
+        const cluster  = this._buildingClusterRadiusMeters();
+        const joined   = cluster > 0 && raw[0].distanceM <= HOME_MATCH_MAX_M
+            && Math.hypot(hit.centerX - raw[0].centerX, hit.centerY - raw[0].centerY) <= cluster;
+        return {
+            point:  `${(this.homeLat + north / METRES_PER_DEGREE).toFixed(6)},${(this.homeLon + east / perLon).toFixed(6)}`,
+            isHome: main || included.length > 0 || (joined && excluded.length === 0),
+            main, included, excluded,
+        };
     }
 
     //Hand the interpreted footprints to the renderer. `buildings` is empty during the loading window (no fetch

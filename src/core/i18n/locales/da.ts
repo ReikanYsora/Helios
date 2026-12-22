@@ -104,6 +104,10 @@ export const da: Translations = {
     alwaysDaylightHint:
       "Holder scenen oplyst som midt på dagen, også om natten. Solen, dens tider og alle værdier forbliver korrekte.",
     sunChipModeForecast: "Solprognose",
+    pickBuildings: "Vælg husets bygninger",
+    pickBuildingsDone: "Færdig",
+    pickBuildingsHint:
+      "Tryk derefter på en bygning i forhåndsvisningen for at føje den til huset eller fjerne den.",
     displayUpdateFrequency: "Grafdetaljer",
     displayUpdateFrequencyHelp:
       "Hvor mange punkter pr. time graferne tegner. Selve dataene er altid Home Assistants 5-minutters statistik; dette styrer kun, hvor tæt kurven plottes: 1 = ét punkt pr. time (mest jævn, lettest at gengive), 6 = ét punkt hvert 10. minut (fuld detalje, tungest). Standard 4 = et punkt hvert 15. minut. Sænk den på ældre eller langsommere enheder for at reducere gengivelsesomkostningen. Prognosekurven følger samme kadence, så en finere indstilling viser også korte skyggedyk (et træ, der skygger for produktionen i en halv time), som en timekurve springer over.",

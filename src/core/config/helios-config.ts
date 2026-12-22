@@ -59,6 +59,9 @@ export interface HeliosConfig
     //Cluster radius (m): buildings within it (or containing the home) join the home group and paint at full
     //opacity, so attached garages/verandas don't render as transparent neighbours. Default 0.
     'building-cluster-radius'?: unknown;
+    //Buildings added to the home, or kept out of it, each named by a "lat,lon" point that falls inside it.
+    'home-buildings'?:          unknown;
+    'home-buildings-excluded'?: unknown;
     //How many nearest buildings to keep around the home. Clamped [10,100], default 50.
     'building-count'?:         unknown;
     //When true (default), buildings extrude to their real heights (capped). When false, every building uses
@@ -412,6 +415,23 @@ export function sunChipMode(config: HeliosConfig | undefined): SunChipMode
 export function alwaysDaylight(config: HeliosConfig | undefined): boolean
 {
     return config?.['always-daylight'] === true;
+}
+
+//The points of 'home-buildings' / 'home-buildings-excluded'. Anything that is not a place on Earth is dropped.
+export function buildingPoints(config: HeliosConfig | undefined, key: 'home-buildings' | 'home-buildings-excluded'): { lat: number; lon: number }[]
+{
+    const raw = config?.[key];
+    const out: { lat: number; lon: number }[] = [];
+    for (const v of Array.isArray(raw) ? raw : [])
+    {
+        const parts = typeof v === 'string' ? v.split(',') : Array.isArray(v) ? v : [];
+        const [lat, lon] = parts.map((p) => Number.parseFloat(String(p)));
+        if (parts.length === 2 && Math.abs(lat) <= 90 && Math.abs(lon) <= 180)
+        {
+            out.push({ lat, lon });
+        }
+    }
+    return out;
 }
 
 export type BatteryChipMode = 'power' | 'soc';

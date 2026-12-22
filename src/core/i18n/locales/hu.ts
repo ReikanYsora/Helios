@@ -104,6 +104,10 @@ export const hu: Translations = {
     alwaysDaylightHint:
       "A jelenet éjszaka is úgy van megvilágítva, mint fényes nappal. A Nap, az időpontjai és minden érték valós marad.",
     sunChipModeForecast: "Napelem-előrejelzés",
+    pickBuildings: "A ház épületeinek kiválasztása",
+    pickBuildingsDone: "Kész",
+    pickBuildingsHint:
+      "Ezután koppintson egy épületre az előnézetben, hogy a házhoz adja vagy eltávolítsa.",
     displayUpdateFrequency: "Grafikon részletessége",
     displayUpdateFrequencyHelp:
       "Hány pontot rajzolnak a grafikonok óránként. Maguk az adatok mindig a Home Assistant 5 perces statisztikái; ez csak azt szabályozza, milyen sűrűn van kirajzolva a görbe: 1 = egy pont óránként (a legsimább, a legkönnyebb kirajzolni), 6 = egy pont 10 percenként (teljes részletesség, a legnehezebb). Alapértelmezett 4 = egy pont 15 percenként. Csökkentsd régebbi vagy lassabb eszközökön a kirajzolási költség mérséklésére. Az előrejelzési görbe ugyanazt a ritmust követi, így a finomabb beállítás feloldja a rövid árnyékeséseket is (egy fa, ami fél órára eltakarja a termelést), amelyeket egy óránkénti görbe átlép.",

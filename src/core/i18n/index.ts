@@ -96,6 +96,10 @@ export interface Translations
         //Always-daylight switch.
         alwaysDaylight:              string;
         alwaysDaylightHint:          string;
+        //Picker of the home's buildings.
+        pickBuildings:               string;
+        pickBuildingsDone:           string;
+        pickBuildingsHint:           string;
         //Battery-chip readout mode (power / state of charge) and its option labels.
         batteryChipMode:             string;
         batteryChipModeHelp:         string;
