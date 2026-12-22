@@ -3,7 +3,8 @@
 //Keyed so an unchanged (id-set, window) is a no-op.
 
 import type { HassLike } from '../../core/ha-types';
-import { fetchChangeById, extractPerEntity, changeRefreshAnchorMs, wattsAtFromChangeSeries, type ChangeBucket, type StatPeriod } from './energy-stats';
+import { fetchChangeById, extractPerEntity, changeRefreshAnchorMs, wattsAtFromChangeSeries, parseStatBoundary, type ChangeBucket, type StatPeriod } from './energy-stats';
+import { callWS } from '../ha-gateway';
 import { sumLiveWatts, type KeyedFetch } from '../source-fetch';
 import { cssHex, resolveUiColor } from '../../core/format/format';
 import type { EnergyDefaults, DeviceConsumption } from './energy-prefs';
@@ -26,6 +27,17 @@ export interface DeviceConsumptionHost
     //Empty until the first fetch / when no device is grouped.
     _deviceChangeSeries: Map<string, ChangeBucket[]>;
     _deviceChangeFetch: KeyedFetch;
+    //Mean power (W) per recorder bucket of those devices' own power sensors (statRate id -> buckets), for reading a
+    //device at a past instant. Only the devices that have such a sensor, and only where it left statistics.
+    _deviceRateSeries: Map<string, RateBucket[]>;
+    _deviceRateFetch: KeyedFetch;
+}
+
+export interface RateBucket
+{
+    startMs: number;
+    endMs:   number;
+    watts:   number;
 }
 
 
@@ -122,7 +134,23 @@ export function groupLivePowerW(host: DeviceConsumptionHost, group: number): num
     return any ? watts : null;
 }
 
-//Group power (W) at a past instant (scrub), summed over the group's visible devices from their `change` series.
+//One device's power (W) at a past instant. Its power sensor's own statistics when it has any: a meter that reports once
+//an hour reads 0 W in the middle of a charge, then the whole hour at once (issue #463). Within those, a bucket the
+//sensor left out stays unknown rather than borrowed from the meter. Without a sensor, the meter is all there is.
+export function deviceWattsAt(
+    host: { readonly _deviceChangeSeries: Map<string, ChangeBucket[]>; readonly _deviceRateSeries: Map<string, RateBucket[]> },
+    dev: DeviceConsumption, atMs: number,
+): number | null
+{
+    const measured = dev.statRate ? host._deviceRateSeries.get(dev.statRate) : undefined;
+    if (measured)
+    {
+        return measured.find((b) => atMs >= b.startMs && atMs < b.endMs)?.watts ?? null;
+    }
+    return wattsAtFromChangeSeries(host._deviceChangeSeries.get(dev.statConsumption) ?? null, atMs);
+}
+
+//Group power (W) at a past instant (scrub), summed over the group's visible devices (deviceWattsAt).
 //null when NONE has a reading at that instant. Mirrors groupLivePowerW for the scene chip's scrub value.
 export function groupPowerWAt(host: DeviceConsumptionHost, group: number, atMs: number): number | null
 {
@@ -130,7 +158,7 @@ export function groupPowerWAt(host: DeviceConsumptionHost, group: number, atMs: 
     let any = false;
     for (const dev of groupDevices(host.config, host._energyDefaults, group))
     {
-        const w = wattsAtFromChangeSeries(host._deviceChangeSeries.get(dev.statConsumption) ?? null, atMs);
+        const w = deviceWattsAt(host, dev, atMs);
         if (w !== null)
         {
             sum += w; any = true;
@@ -147,7 +175,9 @@ export function refreshDeviceConsumption(host: DeviceConsumptionHost): void
     {
         return;
     }
-    const ids = groupedDevices(host.config, host._energyDefaults).map(d => d.statConsumption);
+    const devices = groupedDevices(host.config, host._energyDefaults);
+    refreshDeviceRates(host, [...new Set(devices.map(d => d.statRate).filter(id => id !== ''))].sort());
+    const ids = devices.map(d => d.statConsumption);
     if (ids.length === 0)
     {
         if (host._deviceChangeSeries.size > 0)
@@ -172,4 +202,62 @@ export function refreshDeviceConsumption(host: DeviceConsumptionHost): void
                 host._deviceChangeSeries = extractPerEntity(byId, sorted);
                 host.requestUpdate();
             }));
+}
+
+//The devices' power sensors over the same window and period as their meters.
+function refreshDeviceRates(host: DeviceConsumptionHost, ids: string[]): void
+{
+    if (ids.length === 0)
+    {
+        if (host._deviceRateSeries.size > 0)
+        {
+            host._deviceRateSeries = new Map(); host.requestUpdate();
+        }
+        return;
+    }
+    const startMs = localMidnightMinusDays(host._periodPastDays);
+    const endMs   = changeRefreshAnchorMs();
+    const period  = host._storeFetchPeriod;
+    host._deviceRateFetch.run(`${period}|${ids.join(',')}|${startMs}|${endMs}`, async () =>
+    {
+        const res = await callWS<Record<string, { start?: unknown; end?: unknown; mean?: number | null }[]>>(host.hass, {
+            type:          'recorder/statistics_during_period',
+            start_time:    new Date(startMs).toISOString(),
+            end_time:      new Date(endMs).toISOString(),
+            statistic_ids: ids,
+            period,
+            types:         ['mean'],
+            units:         { power: 'W' },
+        }).catch(() => null);
+        if (!res)
+        {
+            return;   //keep the last answer; the next re-arm retries
+        }
+        host._deviceRateSeries = parseRates(res, ids);
+        host.requestUpdate();
+    });
+}
+
+//Recorder mean rows into rate buckets. An id with no usable row stays out of the map, so its device keeps its meter.
+export function parseRates(res: Record<string, { start?: unknown; end?: unknown; mean?: number | null }[]>, ids: string[]): Map<string, RateBucket[]>
+{
+    const out = new Map<string, RateBucket[]>();
+    for (const id of ids)
+    {
+        const buckets: RateBucket[] = [];
+        for (const row of res[id] ?? [])
+        {
+            const start = parseStatBoundary(row.start);
+            const end   = parseStatBoundary(row.end);
+            if (start !== null && end !== null && typeof row.mean === 'number' && Number.isFinite(row.mean))
+            {
+                buckets.push({ startMs: start, endMs: end, watts: row.mean });
+            }
+        }
+        if (buckets.length > 0)
+        {
+            out.set(id, buckets);
+        }
+    }
+    return out;
 }

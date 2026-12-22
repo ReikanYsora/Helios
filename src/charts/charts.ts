@@ -2,6 +2,7 @@
 //modules read off, plus re-exports of the render + sampling concerns living in sibling modules. Charts only read;
 //state mutations live elsewhere.
 
+import type { RateBucket } from '../data/sources/device-consumption';
 import type { HassLike } from '../core/ha-types';
 import { type HeliosConfig, monitoringGroupName } from '../core/config/helios-config';
 import { type ChipSlot, chipSlotColor } from '../core/config/chip-appearance';
@@ -179,6 +180,7 @@ export interface ChartHost
     //Per-device recorder `change` series (statConsumption id -> buckets) for the grouped + visible devices, feeding
     //the monitoring-group chart curves. Empty when no device is grouped.
     readonly _deviceChangeSeries: Map<string, ChangeBucket[]>;
+    readonly _deviceRateSeries: Map<string, RateBucket[]>;
     //Per-source recorder `change` series for grid (import/export) and battery (charge/discharge), keyed by energy
     //meter (config order), for the multi-source stacked breakdown. Empty on single-source installs.
     readonly _gridImportChangeSeriesPerEntity: Map<string, ChangeBucket[]>;

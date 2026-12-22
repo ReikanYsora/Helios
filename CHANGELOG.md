@@ -7,6 +7,36 @@ and the project follows a date-based versioning scheme (`YEAR.MONTH.PATCH`).
 
 ---
 
+## 2026.12.0
+
+Corrections only. Three months of your reports went unanswered; this release goes through them. The features you are
+waiting for come next, on a card that reads true first.
+
+### Fixed: the curves
+
+- The day's curve no longer dives to the ground at now (#457). The last minutes, not recorded yet, were read as minutes
+  without production. The totals of the running period no longer count them either, which may explain a home load that
+  differed from the Energy dashboard until the next hour (#464).
+- The D - D+2 view is no longer empty two days out of three: the solar forecast is drawn there (#474, by @SchmidSP).
+- Yesterday shows its forecast when it is the first view opened (#448).
+
+### Fixed: the values
+
+- Two batteries no longer show each other's level (#467).
+- The battery panel had its charge and discharge icons the wrong way round, and showed 0 % where no level is recorded
+  (#461).
+- A price left empty in the Energy dashboard is no longer read as a price of zero.
+- The power of a tracked device at a past instant comes from its own power sensor when it has one, instead of a meter
+  that may report once an hour (#463, #462).
+
+### Fixed: the scene and the clock
+
+- Buildings with a courtyard keep it (#446).
+- Times and days follow the server's time zone when that is what your profile asks for (#447).
+- Locking the camera from the editor keeps the view of the preview you were turning (#456, by @DO6DD).
+
+---
+
 ## 2026.9.6
 
 ### Fixed: a live power counted twice

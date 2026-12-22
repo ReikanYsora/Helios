@@ -21,7 +21,10 @@ Helios follows the energy dashboard at 100% and **never estimates a value**:
   cumulative meters to fake a "now" value.
 * **Curves, scrub and totals** read your **kWh meters** through
   the recorder statistics, the exact data the energy dashboard's bars are made
-  of. Where the dashboard has a number, Helios shows the same number.
+  of. Where the dashboard has a number, Helios shows the same number. The one
+  exception is the power of a tracked device at a past instant: it is read from
+  the device's own power sensor when it has one, since a meter that reports once
+  an hour cannot say what the device was drawing in between.
 * **Home consumption** is the dashboard's own balance (solar + import - export
   - battery), computed live from the live sensors, shown once every configured
   family has one.
@@ -161,7 +164,7 @@ The `<layer>` names (water, roads, parks, ...) and their colours are all exposed
 | Key | Type | Default | Description |
 |---|---|---|---|
 | `solar-irradiance-entity` | entity_id | none | Optional physical irradiance sensor (W/m²). When set, its live state + recorder history feed the sun chip number, the irradiance chart and the sun-arc colouring for past + present; forecast hours still come from Open-Meteo. |
-| `monitoring-group-names` | map | none | Per-group display name (group number -> name). Set from the editor's monitoring-group section. |
+| `monitoring-group-names` | map | none | Per-group display name (group number -> name). Set in the editor, under the chips, next to the group's icon and colour. |
 | `monitoring-group-colors` | map | `--graph-color-N` | Per-group colour (group number -> colour). Falls back to Home Assistant's graph colour for that group. |
 | `monitoring-group-icons` | map | none | Per-group icon (group number -> MDI icon). With no icon the group shows its number. |
 | `monitoring-groups` | map | none | Device-to-group assignment (which monitoring group each tracked device belongs to). Set by dragging devices into groups in the editor. |

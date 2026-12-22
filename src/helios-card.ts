@@ -67,7 +67,7 @@ import
 } from './timeline/timeline';
 import { refreshGrid } from './data/sources/grid';
 import { refreshCostLive, refreshCostSeries } from './data/sources/cost';
-import { refreshDeviceConsumption } from './data/sources/device-consumption';
+import { refreshDeviceConsumption, type RateBucket } from './data/sources/device-consumption';
 import { createGridGuard, type GridGuardState } from './data/sources/grid-guard';
 import { createBatteryGuard, type BatteryGuardState } from './data/sources/battery-guard';
 import {
@@ -232,6 +232,8 @@ export class HeliosCard extends LitElement
     //the monitoring-group chips. Empty until the first fetch / when no device is grouped.
     @state() _deviceChangeSeries = new Map<string, ChangeBucket[]>();
     _deviceChangeFetch = new KeyedFetch();
+    @state() _deviceRateSeries = new Map<string, RateBucket[]>();
+    _deviceRateFetch = new KeyedFetch();
     //Irradiance entity history, populated when solar-irradiance-entity is configured. Recorder
     //samples over the timeline range, merged with the live state, pushed to the engine via
     //setSolarIrradianceSamples. Plain field (no @state): render never reads it, the engine owns lookup.
@@ -907,6 +909,8 @@ export class HeliosCard extends LitElement
         this._batteryChangeFetch.reset();
         this._deviceChangeSeries          = new Map();
         this._deviceChangeFetch.reset();
+        this._deviceRateSeries            = new Map();
+        this._deviceRateFetch.reset();
         this._irradianceHistory           = null;
         this._irradianceFetchKey          = '';
         this._weatherOverrideState        = new Map();
@@ -1423,6 +1427,7 @@ export class HeliosCard extends LitElement
                 || _changedProperties.has('_unifiedStore')
                 //The group and battery curves read these; a late data arrival on the active target has to wake it.
                 || _changedProperties.has('_deviceChangeSeries')
+                || _changedProperties.has('_deviceRateSeries')
                 || _changedProperties.has('_batterySocHistory')
                 || _changedProperties.has('_batterySocPerBankHistory')
                 || _changedProperties.has('_timelineMode')

@@ -9,7 +9,7 @@ import { energySolarColor, energyGridColor, energyBatteryColor, formatPower, for
 import { chipSlotColor, chipSlotIcon } from '../core/config/chip-appearance';
 import { valueAt } from '../data/unifiedStore';
 import { wattsAtFromChangeSeries, type ChangeBucket } from '../data/sources/energy-stats';
-import { groupDevices, deviceName, deviceIcon } from '../data/sources/device-consumption';
+import { groupDevices, deviceName, deviceIcon, deviceWattsAt } from '../data/sources/device-consumption';
 import { staticPrice, costRateAt } from '../data/sources/cost';
 import { pickTranslations } from '../core/i18n';
 import { resolveRangeMs } from './timeline-model';
@@ -152,7 +152,7 @@ export function renderTimelineHoverTooltip(host: ChartHost): TemplateResult | ty
     const groupRows = isGroupTarget(target)
         ? groupDevices(host.config, host._energyDefaults, groupOfTarget(target)).map(dev =>
         {
-            const w = wattsAtFromChangeSeries(host._deviceChangeSeries.get(dev.statConsumption) ?? null, atMs);
+            const w = deviceWattsAt(host, dev, atMs);
             return {
                 w:     w === null ? NaN : Math.abs(w),
                 color: deviceColorByIndex(el, dev.index),

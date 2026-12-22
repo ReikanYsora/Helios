@@ -22,7 +22,7 @@ export const WARM_START_FIELDS = [
     '_gridImportChangeSeriesPerEntity', '_gridExportChangeSeriesPerEntity',
     '_gridGuard',
     '_costRate', '_currency', '_costImportSeries', '_costExportSeries',
-    '_deviceChangeSeries',
+    '_deviceChangeSeries', '_deviceRateSeries',
     '_irradianceHistory', '_weatherOverrideState',
     '_cloudCover', '_precip', '_snowfall', '_weatherCode', '_temperature', '_humidity',
 ] as const;
