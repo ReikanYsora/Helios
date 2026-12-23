@@ -1724,7 +1724,7 @@ export class HeliosCardEditor extends LitElement
                     <div class="about-row">
                         <span class="about-label">${t.editor.aboutVersionLabel}</span>
                         <a class="about-row-link about-version-link"
-                           href="https://github.com/ReikanYsora/Helios/releases/tag/v${__HELIOS_VERSION__}"
+                           href="https://github.com/ReikanYsora/Helios/releases/tag/${__HELIOS_VERSION__}"
                            target="_blank" rel="noopener noreferrer"
                         >${__HELIOS_VERSION__}</a>
                     </div>

@@ -3226,7 +3226,7 @@ return new Date((c+m)/2)}var ei=/* @__PURE__ */new WeakMap;function renderTimeli
                     <div class="about-row">
                         <span class="about-label">${t.editor.aboutVersionLabel}</span>
                         <a class="about-row-link about-version-link"
-                           href="https://github.com/ReikanYsora/Helios/releases/tag/v${"2026.12.0"}"
+                           href="https://github.com/ReikanYsora/Helios/releases/tag/${"2026.12.0"}"
                            target="_blank" rel="noopener noreferrer"
                         >${"2026.12.0"}</a>
                     </div>
