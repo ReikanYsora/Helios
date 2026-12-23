@@ -10,7 +10,8 @@ and the project follows a date-based versioning scheme (`YEAR.MONTH.PATCH`).
 ## 2026.12.0
 
 Three months of your reports went unanswered; this release goes through them, and brings a few of the things you asked
-for. Nothing changes on a card you have already set up: every new option is off until you turn it on.
+for. Every new option is off until you turn it on. One thing moves by itself: lines of panels entered at the same address
+now sit on their own side of the roof (#460).
 
 ### New
 
@@ -32,10 +33,11 @@ editor, under the entities and the groups.
 - **Their size** (#465), from 70 to 200 %, the spacing with them, and **with or without border and shadow**.
 - **Their place**: mirror them around the home, or move one by a few pixels.
 - **Self-sufficiency**, as a chip: the share of the day your home did not buy.
-- **The cost of the day** on the cost chip, instead of the cost per hour. The two were easy to take for one another: a
-  figure like 0.06 € was an hour, not a month (#458).
+- **The cost of the day** on the cost chip, instead of the cost per hour. The two were easy to take for one another:
+  0.06 € was the cost of one hour (#458).
 - **Power and charge together** on the battery chip.
-- **Groups that fill themselves** with the devices that use the most, and a power under which a group steps aside.
+- **The groups you left empty can fill themselves** with the devices that use the most, and a group can step aside under
+  the power you choose.
 - **DC-coupled systems** (#471): production goes into the battery, and the battery feeds the home.
 
 ### New: your own house
