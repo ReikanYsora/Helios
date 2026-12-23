@@ -14,7 +14,7 @@ import { deviceColorByIndex } from '../../core/format/format';
 import type { HassLike } from '../../core/ha-types';
 import type { KeyedFetch } from '../source-fetch';
 import type { DeviceConsumption, EnergyDefaults } from './energy-prefs';
-import { deviceIcon, deviceName } from './device-consumption';
+import { deviceName } from './device-consumption';
 import { fetchChangeById } from './energy-stats';
 
 //How much more a device must use to take the place of one on show.
@@ -129,6 +129,7 @@ export function withAutoGroups(
     const names  = groupMap(config, 'monitoring-group-names');
     const icons  = groupMap(config, 'monitoring-group-icons');
     const colors = groupMap(config, 'monitoring-group-colors');
+    const named: Record<string, boolean> = {};
     for (const [g, id] of slots)
     {
         const dev = defaults.devices.find((d) => d.statConsumption === id);
@@ -136,7 +137,10 @@ export function withAutoGroups(
         {
             groups[id] = g;
             names[g]  ||= deviceName(hass, dev);
-            icons[g]  ||= deviceIcon(hass, dev);
+            //No generic glyph for a device without an icon of its own: four of the same tell nobody which is which. The
+            //chip then says the name (monitoring-group-named).
+            icons[g]  ||= String(hass?.states?.[id]?.attributes?.icon ?? '');
+            named[g]    = true;
             colors[g] ||= deviceColorByIndex(el, dev.index);
         }
     }
@@ -146,5 +150,6 @@ export function withAutoGroups(
         'monitoring-group-names':  names,
         'monitoring-group-icons':  icons,
         'monitoring-group-colors': colors,
+        'monitoring-group-named':  named,
     };
 }

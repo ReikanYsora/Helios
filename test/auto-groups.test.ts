@@ -40,6 +40,8 @@ describe('groups that fill themselves', () =>
         const out  = withAutoGroups(user, new Map([[1, 'b'], [2, 'c']]), { devices: DEVICES } as unknown as EnergyDefaults, { states: {} } as never, null);
         expect(out['monitoring-groups']).toEqual({ b: 1, c: 2 });
         expect(out['monitoring-group-names']).toEqual({ 1: 'Mine', 2: 'C' });
+        expect(out['monitoring-group-icons']).toEqual({ 1: '', 2: '' });
+        expect(out['monitoring-group-named']).toEqual({ 1: true, 2: true });
         expect(user).toEqual({ 'auto-groups': true, 'monitoring-group-names': { 1: 'Mine' } });
         expect(withAutoGroups({}, new Map([[1, 'b']]), { devices: DEVICES } as unknown as EnergyDefaults, { states: {} } as never, null)).toEqual({});
     });

@@ -548,6 +548,15 @@ export const heliosCardStyles = css`
         font-variant-numeric: tabular-nums;
         color: inherit;
     }
+    /*  The start of a device's name, giving way to the value beside it. */
+    .group-label .group-glyph-name
+    {
+        flex: 0 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-weight: 500;
+    }
     /*  Full-size overlay SVGs for the home-cluster leaders (grid, PV to home, battery, groups); each hosts
         its own coloured path(s) below. */
     .grid-leader-svg,

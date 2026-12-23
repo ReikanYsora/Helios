@@ -182,7 +182,7 @@ Readings are normalised from the unit the entity declares, so a `°F` or `K` pro
 | `chip-offsets` | map | none | Moves one chip, in pixels: `production`, `grid`, `battery`, `group-1` to `group-4`, each to `[right, down]`. |
 | `custom-chips` | list | none | Your own chips, six at most. See below. |
 | `solar-through-battery` | boolean | `false` | For DC-coupled systems: production is drawn into the battery, and the battery feeds the home. Only the drawing changes, not the numbers. |
-| `auto-groups` | boolean | `false` | Fills the groups you have not assigned with the devices that used the most energy over the last day. |
+| `auto-groups` | boolean | `false` | Fills the groups you have not assigned with the devices that used the most energy over the last day, one each. A device without an icon goes by the start of its name. |
 | `group-min-power` | W | `0` | Hides a group chip while it draws less than this. |
 | `chip-irradiance-visible` | boolean | `true` | Show / hide the irradiance (sun) chip. |
 | `chip-production-visible` | boolean | `true` | Show / hide the production chip. |

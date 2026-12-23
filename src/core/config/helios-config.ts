@@ -216,6 +216,8 @@ export interface HeliosConfig
     'monitoring-group-icons'?:     unknown;
     //Editable group colours (group number -> ui_color token or literal). Empty/absent falls back to --graph-color-N.
     'monitoring-group-colors'?:    unknown;
+    //Internal, never written to a dashboard: the groups that filled themselves (see auto-groups.ts).
+    'monitoring-group-named'?:     unknown;
 }
 
 

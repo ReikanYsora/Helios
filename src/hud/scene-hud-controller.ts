@@ -2,7 +2,7 @@ import type { TemplateResult } from 'lit';
 import { html, svg, nothing } from 'lit';
 import { guard } from 'lit/directives/guard.js';
 import type { HeliosCard } from '../helios-card';
-import { valueDecimals, powerUnit, irradianceUnit, batterySign, maxExpectedPowerW, monitoringGroupColor, monitoringGroupIcon, chipVisible, groupChipVisible, showSunTimes, sunChipMode, batteryChipMode, moonDisplay } from '../core/config/helios-config';
+import { valueDecimals, powerUnit, irradianceUnit, batterySign, maxExpectedPowerW, monitoringGroupColor, monitoringGroupIcon, monitoringGroupName, chipVisible, groupChipVisible, showSunTimes, sunChipMode, batteryChipMode, moonDisplay } from '../core/config/helios-config';
 import { moonCrescentPath } from '../scene/moon-crescent';
 import { falling } from '../scene/weather-fx';
 import { chipSlotColor, chipSlotIcon } from '../core/config/chip-appearance';
@@ -641,7 +641,10 @@ export class SceneHudController
                 //draw; dropped below the idle floor so a group at rest shows a static leader with no motion.
                 const magW    = watts === null ? 0 : Math.abs(watts);
                 const beadDur = magW < GROUP_BEAD_IDLE_W ? null : flowDuration(magW, GROUP_BEAD_CAP_W);
-                return { g, anchor, leadPath, reverse, watts, color, icon, beadDur };
+                //A group that filled itself with a device without an icon goes by the start of its name.
+                const auto    = cfg?.['monitoring-group-named'] as Record<string, boolean> | undefined;
+                const name    = auto?.[g] ? monitoringGroupName(cfg, g) : '';
+                return { g, anchor, leadPath, reverse, watts, color, icon, name, beadDur };
             })
             : [];
 
@@ -1033,11 +1036,14 @@ export class SceneHudController
                         role=${interactive ? 'button' : nothing}
                         tabindex=${interactive ? '0' : nothing}
                         data-target=${groupTarget(gc.g)}
+                        title=${monitoringGroupName(cfg, gc.g) || nothing}
                         @click=${interactive ? this.host.onChartTargetClick : undefined}
                     >
                         ${gc.icon
         ? html`<ha-icon icon=${gc.icon}></ha-icon>`
-        : html`<span class="group-glyph-num">${gc.g}</span>`}
+        : gc.name
+            ? html`<span class="group-glyph-name">${gc.name}</span>`
+            : html`<span class="group-glyph-num">${gc.g}</span>`}
                         <span>${gc.watts === null ? '' : formatPvValue(this.host.hass, gc.watts, 'W', valueDec, powerU)}</span>
                     </div>
                 `;
