@@ -385,9 +385,14 @@ export function lerpHexToward(a: string, b: string, t: number): string
 }
 
 
-//Map a 0..100 cloud cover to a Material Design weather glyph for the cloud-cover chip.
-export function cloudCoverIcon(coverPct: number): string
+//Map a 0..100 cloud cover, and what falls from it, to a Material Design weather glyph for the sun chip. Cover alone
+//never says rain.
+export function cloudCoverIcon(coverPct: number, falling: 'rain' | 'snow' | null = null): string
 {
+    if (falling !== null)
+    {
+        return falling === 'rain' ? 'mdi:weather-pouring' : 'mdi:weather-snowy';
+    }
     if (coverPct < 0)
     {
         return 'mdi:weather-cloudy';
@@ -400,11 +405,7 @@ export function cloudCoverIcon(coverPct: number): string
     {
         return 'mdi:weather-partly-cloudy';
     }
-    if (coverPct < 75)
-    {
-        return 'mdi:weather-cloudy';
-    }
-    return 'mdi:weather-pouring';
+    return 'mdi:weather-cloudy';
 }
 
 

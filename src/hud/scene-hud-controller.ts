@@ -4,6 +4,7 @@ import { guard } from 'lit/directives/guard.js';
 import type { HeliosCard } from '../helios-card';
 import { valueDecimals, powerUnit, irradianceUnit, batterySign, maxExpectedPowerW, monitoringGroupColor, monitoringGroupIcon, chipVisible, groupChipVisible, showSunTimes, sunChipMode, batteryChipMode, moonDisplay } from '../core/config/helios-config';
 import { moonCrescentPath } from '../scene/moon-crescent';
+import { falling } from '../scene/weather-fx';
 import { chipSlotColor, chipSlotIcon } from '../core/config/chip-appearance';
 import { pickTranslations } from '../core/i18n';
 import { darkenHex, ENERGY_COLOR, cloudCoverIcon, formatHaTime, formatIrradiance, formatPower, batteryLevelIcon } from '../core/format/format';
@@ -720,7 +721,11 @@ export class SceneHudController
         //Position mode drops the cloud-cover glyph (irrelevant to geometry) for a plain sun.
         const sunChipIconFallback = chipMode === 'position'
             ? 'mdi:white-balance-sunny'
-            : (this.host._cloudCover >= 0 ? cloudCoverIcon(this.host._cloudCover) : 'mdi:white-balance-sunny');
+            : (this.host._cloudCover >= 0
+                ? cloudCoverIcon(this.host._cloudCover, falling({
+                    precip: this.host._precip, snowfall: this.host._snowfall, code: this.host._weatherCode,
+                }))
+                : 'mdi:white-balance-sunny');
         //Solar-ray dash-flow duration, same scale as the PV leader so both streams pulse coherently;
         //saturates at 1000 W/m². The ray spans the whole card, so its saturated pace is a touch slower than
         //the PV leader (0.8 s) to stay readable at peak irradiance.

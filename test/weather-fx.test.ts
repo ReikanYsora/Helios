@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { weatherLayers } from '../src/scene/weather-fx';
+import { falling, weatherLayers } from '../src/scene/weather-fx';
 
 //A high sun so the day factor never masks what we are asserting about the precipitation layers.
 const base = { cloud: 0, precip: 0, snowfall: 0, code: 0, sunAltitude: 45 };
@@ -80,5 +80,18 @@ describe('weatherLayers precipitation intensity classes', () =>
         expect(snow(10)).toBeCloseTo(1.0, 5);
         expect(snow(20)).toBeCloseTo(1.0, 5);   //clamps above a blizzard
         expect(snow(1)).toBeLessThan(snow(4));
+    });
+});
+
+
+describe('falling', () =>
+{
+    it('is what the scene draws: nothing under a dry sky, however overcast', () =>
+    {
+        expect(falling(base)).toBeNull();
+        expect(falling({ ...base, precip: 0.05, code: 3 })).toBeNull();
+        expect(falling({ ...base, precip: 0.5, code: 61 })).toBe('rain');
+        expect(falling({ ...base, precip: 0.5, snowfall: 0.4, code: 73 })).toBe('snow');
+        expect(falling({ ...base, precip: 0.5, code: 71 })).toBeNull();
     });
 });

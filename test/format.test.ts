@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatPower, formatIrradiance, formatTemperature, temperatureUnit, temperatureToCelsius, resolveUiColor } from '../src/core/format/format';
+import { formatPower, formatIrradiance, formatTemperature, temperatureUnit, temperatureToCelsius, resolveUiColor, cloudCoverIcon } from '../src/core/format/format';
 import type { HassLike } from '../src/core/ha-types';
 
 const hass = { language: 'en' } as unknown as HassLike;
@@ -86,5 +86,26 @@ describe('resolveUiColor', () =>
     it('falls back to the hex when nothing is set', () =>
     {
         expect(resolveUiColor(null, '', '#123456')).toBe('#123456');
+    });
+});
+
+
+describe('cloudCoverIcon', () =>
+{
+    it('goes from sun to cloud, and never says rain: a full cover is not a wet one', () =>
+    {
+        expect([0, 20, 60, 80, 100].map((cover) => cloudCoverIcon(cover))).toEqual([
+            'mdi:weather-sunny',
+            'mdi:weather-partly-cloudy',
+            'mdi:weather-cloudy',
+            'mdi:weather-cloudy',
+            'mdi:weather-cloudy',
+        ]);
+    });
+
+    it('shows what falls, when something does', () =>
+    {
+        expect(cloudCoverIcon(80, 'rain')).toBe('mdi:weather-pouring');
+        expect(cloudCoverIcon(80, 'snow')).toBe('mdi:weather-snowy');
     });
 });

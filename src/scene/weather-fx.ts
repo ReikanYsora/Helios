@@ -67,18 +67,29 @@ const RAIN_CURVE: IntensityCurve = [[0.1, 0.05], [2.5, 0.30], [10, 0.60], [50, 1
 //cm/h -> flake density. Same class shape: light (<= 1), moderate (<= 4), heavy building to a blizzard at 10 cm/h.
 const SNOW_CURVE: IntensityCurve = [[0.1, 0.08], [1, 0.35], [4, 0.70], [10, 1.0]];
 
+//What is falling, rain or snow, or null when nothing worth drawing is. The scene's particles and the sun chip's glyph
+//both ask here, so they cannot disagree.
+export function falling(w: Pick<WxInput, 'precip' | 'snowfall' | 'code'>): 'rain' | 'snow' | null
+{
+    if (w.snowfall >= SNOW_MIN_CM)
+    {
+        return 'snow';
+    }
+    return w.precip >= RAIN_MIN_MM && !isSnowCode(w.code) ? 'rain' : null;
+}
+
 //Map real weather to layer strengths. The sun's brightness derives from the cloud cover; precipitation falls as
 //rain unless it's snowing (snowfall or a snow code), in which case the snow layer takes over; thunderstorm codes
 //add the storm/lightning layer on top of whatever precipitation is falling.
 export function weatherLayers(w: WxInput): WxLayers
 {
     const cloud01 = clamp01(w.cloud / 100);
-    const snowing = w.snowfall >= SNOW_MIN_CM || isSnowCode(w.code);
     const storm   = isStormCode(w.code) ? (w.code === 95 ? 0.7 : 1) : 0;
 
     //Rain and snow share the trace floor: below it a trace draws nothing, at/above it the class curve sets density.
-    const rain = (snowing || w.precip < RAIN_MIN_MM)      ? 0 : intensityDensity(w.precip, RAIN_CURVE);
-    const snow = (snowing && w.snowfall >= SNOW_MIN_CM)   ? intensityDensity(w.snowfall, SNOW_CURVE) : 0;
+    const kind = falling(w);
+    const rain = kind === 'rain' ? intensityDensity(w.precip, RAIN_CURVE) : 0;
+    const snow = kind === 'snow' ? intensityDensity(w.snowfall, SNOW_CURVE) : 0;
 
     //Day factor fades the sun glow out as the sun nears the horizon (0 at/below horizon, full by ~18°) so sunrise
     //and sunset don't paint a full midday bloom, and night is dark.

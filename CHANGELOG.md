@@ -36,6 +36,7 @@ for. Nothing changes on a card you have already set up: every new option is off 
 - Two batteries no longer show each other's level (#467).
 - The battery panel had its charge and discharge icons the wrong way round, and showed 0 % where no level is recorded
   (#461).
+- The sun chip no longer shows a downpour under a dry, overcast sky.
 - A price left empty in the Energy dashboard is no longer read as a price of zero.
 - The power of a tracked device at a past instant comes from its own power sensor when it has one, instead of a meter
   that may report once an hour (#463, #462).
