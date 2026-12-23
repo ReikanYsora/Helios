@@ -56,6 +56,40 @@ export function arrayTileCorners(
     ];
 }
 
+//How close two lines' points must be to count as one place, in metres.
+const SAME_SPOT_M = 2;
+
+export interface ArrayPoint { east: number; north: number }
+
+//How far a footprint reaches from a point in one direction (east, north), 0 when it does not.
+export function reachAlong(footprint: readonly Point[], from: ArrayPoint, fe: number, fn: number): number
+{
+    return footprint.reduce((reach, [x, y]) => Math.max(reach, (x - from.east) * fe + (y - from.north) * fn), 0);
+}
+
+//Where the tiles of several lines stand. Lines entered at the same point (one address for the whole roof) would be drawn
+//one over the other: each moves out on the side it faces, `slope(line, point)` metres of it, and lines that face the
+//same way stand side by side, `width` metres apart. A line alone at its point stays exactly where the user put it.
+export function spreadArrayLines<T extends { azimuth: number }>(
+    lines: readonly T[], points: readonly ArrayPoint[], onSlope: readonly boolean[],
+    slope: (point: ArrayPoint, fe: number, fn: number) => number, width: number,
+): ArrayPoint[]
+{
+    const near = (a: ArrayPoint, b: ArrayPoint): boolean => Math.hypot(a.east - b.east, a.north - b.north) < SAME_SPOT_M;
+    const turn = (a: number, b: number): number => Math.abs(((a - b) % 360 + 540) % 360 - 180);
+    return lines.map((line, i) =>
+    {
+        const p    = points[i];
+        const here = lines.map((_l, j) => j).filter((j) => near(points[j], p));
+        const fe   = Math.sin(line.azimuth * DEG);
+        const fn   = Math.cos(line.azimuth * DEG);
+        const out  = onSlope[i] || here.length > 1 ? slope(p, fe, fn) : 0;
+        const row  = here.filter((j) => turn(lines[j].azimuth, line.azimuth) < 20);
+        const side = (row.indexOf(i) - (row.length - 1) / 2) * width;
+        return { east: p.east + fe * out + fn * side, north: p.north + fn * out - fe * side };
+    });
+}
+
 //Height a positioned line stands at: on the roof of the tallest drawn building whose footprint holds its point,
 //at the height that building is drawn (the home rides its rise animation), else on the ground. A roof array
 //entered with its own coordinates thus lands on the roof rather than inside the prism, and a ground array in

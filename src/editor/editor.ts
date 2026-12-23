@@ -49,6 +49,7 @@ import
     type MapThemeMode,
     buildingPoints,
 } from '../core/config/helios-config';
+import { chipOffset, DEFAULT_CHIP_SIZE_PCT, MAX_CHIP_SIZE_PCT, MAX_CUSTOM_CHIPS, MIN_CHIP_SIZE_PCT, type PlacedChip } from '../core/config/chip-options';
 import { CHIP_SLOTS, chipSlotColor, chipSlotIcon, type ChipSlot } from '../core/config/chip-appearance';
 import { defaultGroundPalette, GROUND_LAYER_KEYS, type GroundLayerKey } from '../scene/ground-render';
 import { deviceColorByIndex, isDarkFromCss } from '../core/format/format';
@@ -967,6 +968,8 @@ export class HeliosCardEditor extends LitElement
         return html`
             <div class="hint">${hint}</div>
             <div class="live-config-link-row">${this._energyConfigLink()}</div>
+            ${this._renderToggle('auto-groups', t.editor.autoGroups, t.editor.autoGroupsHint)}
+            ${this._renderSlider('group-min-power', t.editor.groupMinPower, 0, 500, 5, 0, ' W')}
             <div class="group-zones">
                 ${Array.from({ length: GROUP_COUNT }, (_v, i) => i + 1)
         .map(g => this._renderGroupZone(t, g, inGroup(g), hidden))}
@@ -1136,25 +1139,159 @@ export class HeliosCardEditor extends LitElement
     {
         return html`
             <div class="hint">${t.editor.chipsIntro}</div>
+            ${this._renderSlider('chip-size', t.editor.chipSize, MIN_CHIP_SIZE_PCT, MAX_CHIP_SIZE_PCT, 5, DEFAULT_CHIP_SIZE_PCT, ' %')}
+            <div class="hint">${t.editor.chipSizeHint}</div>
+            ${this._renderToggle('chip-border', t.editor.chipBorder, '', undefined, undefined, true)}
+            ${this._renderToggle('chip-shadow', t.editor.chipShadow, '', undefined, undefined, true)}
+            ${this._renderSelect('chip-layout', t.editor.chipLayout, [
+        { value: 'default',           label: t.editor.chipLayoutDefault },
+        { value: 'mirror-vertical',   label: t.editor.chipLayoutVertical },
+        { value: 'mirror-horizontal', label: t.editor.chipLayoutHorizontal },
+        { value: 'mirror-both',       label: t.editor.chipLayoutBoth },
+    ], 'default', t.editor.chipLayoutHint, 'dropdown')}
             ${this._renderChipBox(t.editor.chipIrradiance, 'chip-irradiance-visible', ['irradiance'])}
-            ${this._renderChipBox(t.editor.chipProduction, 'chip-production-visible', ['production'])}
-            ${this._renderChipBox(t.editor.chipGrid, 'chip-grid-visible', ['gridImport', 'gridExport'])}
-            ${this._renderChipBox(t.editor.chipBattery, 'chip-battery-visible', ['batteryCharge', 'batteryDischarge'])}
+            ${this._renderChipBox(t.editor.chipProduction, 'chip-production-visible', ['production'], 'production')}
+            ${this._renderChipBox(t.editor.chipGrid, 'chip-grid-visible', ['gridImport', 'gridExport'], 'grid')}
+            ${this._renderChipBox(t.editor.chipBattery, 'chip-battery-visible', ['batteryCharge', 'batteryDischarge'], 'battery')}
             ${this._renderChipBox(t.editor.chipHome, 'chip-home-visible', ['home'])}
             ${this._renderChipBox(t.editor.chipTemperature, 'show-temperature', ['temperature'])}
             ${this._renderChipBox(t.editor.chipHumidity, 'show-humidity', ['humidity'])}
             ${this._renderChipBox(t.editor.chipCost, 'show-cost', ['cost'])}
+            ${this._renderChipBox(t.editor.chipSelfSufficiency, 'show-self-sufficiency', ['selfSufficiency'], undefined, false)}
             ${Array.from({ length: GROUP_COUNT }, (_v, i) => i + 1).map(g => this._renderGroupChipBox(t, g))}
+            ${this._renderCustomChips(t)}
         `;
+    }
+
+    //The user's own chips: one box per entity, an incomplete one included so it can be filled in.
+    private _customChipRows(): Record<string, unknown>[]
+    {
+        const raw = this._cfg['custom-chips'];
+        return (Array.isArray(raw) ? raw : []).map((v: unknown) =>
+            (typeof v === 'string' ? { entity: v } : v && typeof v === 'object' ? { ...v } : {}) as Record<string, unknown>);
+    }
+
+    private _setCustomChipRows(rows: Record<string, unknown>[]): void
+    {
+        this._update('custom-chips', rows.length > 0 ? rows : undefined);
+    }
+
+    private _onCustomChipAdd = (): void => this._setCustomChipRows([...this._customChipRows(), { entity: '' }]);
+
+    private _onCustomChipRemove = (e: Event): void =>
+    {
+        const row = Number((e.currentTarget as HTMLElement).dataset.row);
+        this._setCustomChipRows(this._customChipRows().filter((_c, i) => i !== row));
+    };
+
+    //One field of one row, from a Home Assistant picker or a plain input.
+    private _onCustomChipField = (e: Event): void =>
+    {
+        e.stopPropagation();
+        const el    = e.currentTarget as HTMLInputElement;
+        const field = el.dataset.field;
+        const rows  = this._customChipRows();
+        const row   = rows[Number(el.dataset.row)];
+        const value = String((e as CustomEvent<{ value?: unknown } | null>).detail?.value ?? (e.type === 'change' ? el.value : '')).trim();
+        if (!row || !field || String(row[field] ?? '') === value)
+        {
+            return;
+        }
+        if (value === '' && field !== 'entity')
+        {
+            delete row[field];
+        }
+        else
+        {
+            row[field] = value;
+        }
+        this._setCustomChipRows(rows);
+    };
+
+    private _renderCustomChips(t: Translations): TemplateResult
+    {
+        const rows = this._customChipRows();
+        const picker = (i: number, field: string, selector: Record<string, unknown>, value: unknown): TemplateResult => html`
+                            <ha-selector
+                                class="chip-picker"
+                                .hass=${this.hass}
+                                .selector=${selector}
+                                .value=${value || undefined}
+                                data-row=${i}
+                                data-field=${field}
+                                @value-changed=${this._onCustomChipField}
+                            ></ha-selector>`;
+        return html`
+            <div class="field"><span class="label">${t.editor.customChips}</span></div>
+            <div class="hint">${t.editor.customChipsHint}</div>
+            ${rows.map((c, i) => html`
+                <div class="group-block">
+                    <div class="group-line">
+                        <input
+                            class="group-name-input"
+                            type="text"
+                            .value=${String(c.name ?? '')}
+                            placeholder=${t.editor.customChipName}
+                            data-row=${i}
+                            data-field="name"
+                            @change=${this._onCustomChipField}
+                        />
+                        <button
+                            type="button"
+                            class="device-toggle"
+                            data-row=${i}
+                            title=${t.editor.customChipRemove}
+                            aria-label=${t.editor.customChipRemove}
+                            @click=${this._onCustomChipRemove}
+                        ><ha-icon icon="mdi:delete-outline"></ha-icon></button>
+                    </div>
+                    ${this._pickerReady ? html`
+                        <div class="group-line chip-body">${picker(i, 'entity', { entity: {} }, c.entity)}</div>
+                        <div class="group-line chip-body">
+                            ${picker(i, 'icon', { icon: {} }, c.icon)}
+                            ${picker(i, 'color', { ui_color: {} }, c.color)}
+                        </div>` : nothing}
+                </div>`)}
+            ${rows.length < MAX_CUSTOM_CHIPS ? html`<div class="pick-buildings">${this._renderActionButton({
+        icon: 'mdi:plus', label: t.editor.customChipAdd, color: 'var(--primary-color, #03a9f4)', onClick: this._onCustomChipAdd,
+    })}</div>` : nothing}`;
+    }
+
+    private _onChipOffset = (e: Event): void =>
+    {
+        const el   = e.currentTarget as HTMLInputElement;
+        const chip = el.dataset.chip as PlacedChip;
+        const at   = chipOffset(this._cfg, chip);
+        at[el.dataset.axis as 'x' | 'y'] = Number(el.value) || 0;
+        const cur  = this._cfg['chip-offsets'];
+        const map  = { ...(cur && typeof cur === 'object' && !Array.isArray(cur) ? cur as Record<string, unknown> : {}) };
+        delete map[chip];
+        if (at.x !== 0 || at.y !== 0)
+        {
+            map[chip] = [at.x, at.y];
+        }
+        this._update('chip-offsets', Object.keys(map).length > 0 ? map : undefined);
+    };
+
+    //How far a chip stands from its usual place.
+    private _renderChipOffset(t: Translations, chip: PlacedChip): TemplateResult
+    {
+        const at = chipOffset(this._cfg, chip);
+        return html`
+                    <div class="group-line chip-body chip-offset">
+                        <span class="chip-offset-label">${t.editor.chipOffset}</span>
+                        ${(['x', 'y'] as const).map((axis) => html`
+                            <input type="number" step="5" .value=${String(at[axis])} data-chip=${chip} data-axis=${axis} @change=${this._onChipOffset} />`)}
+                    </div>`;
     }
 
     //One fixed chip's box: a colour+icon badge, the chip name and a show/hide toggle on the header line, then one
     //body row per state (icon picker + colour picker at 50/50). Single-state chips get one row; grid/battery get
     //two (one per direction). The icon picker shows the resolved icon (chosen or the built-in default) selected.
-    private _renderChipBox(label: string, visKey: string, slots: ChipSlot[]): TemplateResult
+    private _renderChipBox(label: string, visKey: string, slots: ChipSlot[], placed?: PlacedChip, defaultOn = true): TemplateResult
     {
         const c    = this._cfg as Record<string, unknown>;
-        const on   = chipVisible(this._cfg, visKey);
+        const on   = defaultOn ? chipVisible(this._cfg, visKey) : c[visKey] === true;
         const t    = this._t();
         const badge     = chipSlotColor(this, this._cfg, slots[0]);
         const badgeIcon = chipSlotIcon(this._cfg, slots[0]);
@@ -1191,6 +1328,7 @@ export class HeliosCardEditor extends LitElement
                             ></ha-selector>`)}
                         </div>`;
     }) : nothing}
+                    ${placed ? this._renderChipOffset(t, placed) : nothing}
                 </div>`;
     }
 
@@ -1212,6 +1350,7 @@ export class HeliosCardEditor extends LitElement
                         </div>
                     </div>
                     ${this._renderGroupPickers(g)}
+                    ${this._renderChipOffset(t, `group-${g}` as PlacedChip)}
                 </div>`;
     }
 
@@ -1470,8 +1609,13 @@ export class HeliosCardEditor extends LitElement
         t.editor.sunChipModeHelp)}
                 ${this._renderSelect('battery-chip-mode', t.editor.batteryChipMode,
         [{ value: 'power', label: t.editor.batteryChipModePower },
-            { value: 'soc', label: t.editor.batteryChipModeSoc }], 'power',
+            { value: 'soc', label: t.editor.batteryChipModeSoc },
+            { value: 'both', label: t.editor.batteryChipModeBoth }], 'power',
         t.editor.batteryChipModeHelp)}
+                ${this._renderSelect('cost-chip-mode', t.editor.costChipMode,
+        [{ value: 'rate', label: t.editor.costChipRate },
+            { value: 'day', label: t.editor.costChipDay }], 'rate', '')}
+                ${this._renderToggle('solar-through-battery', t.editor.dcCoupled, t.editor.dcCoupledHint)}
                 ${this._renderSelect('battery-sign', t.editor.batterySign, [
         { value: 'default',  label: t.editor.batterySignDefault },
         { value: 'inverted', label: t.editor.batterySignInverted },

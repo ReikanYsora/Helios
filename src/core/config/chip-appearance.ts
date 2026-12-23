@@ -11,7 +11,7 @@ import { SUN_COLOR_HEX } from './constants';
 
 export type ChipSlot =
     | 'irradiance' | 'production' | 'gridImport' | 'gridExport'
-    | 'batteryCharge' | 'batteryDischarge' | 'home' | 'temperature' | 'humidity' | 'cost';
+    | 'batteryCharge' | 'batteryDischarge' | 'home' | 'temperature' | 'humidity' | 'cost' | 'selfSufficiency';
 
 interface SlotDef
 {
@@ -43,6 +43,7 @@ export const CHIP_SLOTS: Record<ChipSlot, SlotDef> = {
     //Cost chip: a fixed, user-configurable colour + icon like every other chip (no sign-driven colour). Spend vs
     //earn is carried by the value's sign, not the colour. Default a money green; the cash icon disambiguates it.
     cost:             { colorKey: 'chip-cost-color',             iconKey: 'chip-cost-icon',             uiColorDefault: 'green',       colorVar: '',                                fallbackHex: '#43a047',     defaultIcon: 'mdi:cash' },
+    selfSufficiency:  { colorKey: 'chip-self-sufficiency-color', iconKey: 'chip-self-sufficiency-icon', uiColorDefault: 'light-green', colorVar: '',                                fallbackHex: '#8bc34a',     defaultIcon: 'mdi:leaf' },
 };
 
 //A slot's built-in colour (no override): its theme var resolved to hex, else the fixed fallback hex.

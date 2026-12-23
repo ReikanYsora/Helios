@@ -507,6 +507,24 @@ export const editorStyles = css`
     {
         margin-top: 8px;
     }
+    .chip-offset-label
+    {
+        flex: 1 1 auto;
+        color: var(--secondary-text-color, #727272);
+        font-size: var(--ha-font-size-s, 13px);
+    }
+    .chip-offset input
+    {
+        flex: 0 0 72px;
+        width: 72px;
+        box-sizing: border-box;
+        padding: 6px 8px;
+        border: var(--ha-border-width-sm, 1px) solid var(--divider-color, rgba(0, 0, 0, 0.2));
+        border-radius: var(--ha-border-radius-sm, 4px);
+        background: var(--card-background-color, #fff);
+        color: var(--primary-text-color, #212121);
+        font-size: var(--ha-font-size-s, 13px);
+    }
     .group-name-badge
     {
         flex: 0 0 auto;

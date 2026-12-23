@@ -137,6 +137,26 @@ export interface HeliosConfig
     //Light the scene as in full day at any hour. Display only: the sun's place, its times and every value stay true.
     'always-daylight'?:         unknown;
     'battery-chip-mode'?:       unknown;
+    //Chip options (#391), resolved in chip-options.ts. Size in percent, border and shadow on by default.
+    'chip-size'?:               unknown;
+    'chip-border'?:             unknown;
+    'chip-shadow'?:             unknown;
+    //'default' | 'mirror-vertical' | 'mirror-horizontal' | 'mirror-both'.
+    'chip-layout'?:             unknown;
+    //Chip name -> [x, y] in px off its place.
+    'chip-offsets'?:            unknown;
+    //'rate' (money per hour, default) | 'day' (the day so far).
+    'cost-chip-mode'?:          unknown;
+    'show-self-sufficiency'?:   unknown;
+    'chip-self-sufficiency-color'?: unknown;
+    'chip-self-sufficiency-icon'?:  unknown;
+    //Chips the user adds: a list of { entity, name, icon, color }.
+    'custom-chips'?:            unknown;
+    //DC-coupled system: production is drawn into the battery, and the battery feeds the home.
+    'solar-through-battery'?:   unknown;
+    //Fill the unassigned groups with the hungriest devices, and hide a group under a power (W).
+    'auto-groups'?:             unknown;
+    'group-min-power'?:         unknown;
     //Per-card cache id. When set, the saved view (mode, filters, camera pose, lock) keys on it instead of the
     //home coordinates, so two cards on the same home keep independent state. Empty = shared per-home cache.
     'cache-id'?:                unknown;
@@ -434,12 +454,13 @@ export function buildingPoints(config: HeliosConfig | undefined, key: 'home-buil
     return out;
 }
 
-export type BatteryChipMode = 'power' | 'soc';
-//What the fused battery chip reads out: live power (default) or the state of charge (%). The other reading
-//still drives the icon, and the chip falls back to whichever value is actually available.
+export type BatteryChipMode = 'power' | 'soc' | 'both';
+//What the fused battery chip reads out: live power (default), the state of charge (%), or the two side by side. The
+//level always drives the icon, and the chip falls back to whichever value is actually available.
 export function batteryChipMode(config: HeliosConfig | undefined): BatteryChipMode
 {
-    return config?.['battery-chip-mode'] === 'soc' ? 'soc' : 'power';
+    const v = config?.['battery-chip-mode'];
+    return v === 'soc' || v === 'both' ? v : 'power';
 }
 
 

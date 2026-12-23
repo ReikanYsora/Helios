@@ -58,6 +58,8 @@ export interface HassLike
     language:   string;
     locale?:    HassLocale;
     themes?:    HassThemes;
+    //A state in Home Assistant's own words: the entity's precision and unit, a translated state.
+    formatEntityState?: (state: HassEntity) => string;
     //Present on every real HA frontend `hass`; optional here so a minimal test/mock hass still type-checks.
     user?:      { is_admin?: boolean };
 }

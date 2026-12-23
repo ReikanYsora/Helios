@@ -6,6 +6,8 @@ export interface PreviewCard extends HTMLElement
 {
     preview?: boolean;
     config?:  Record<string, unknown>;
+    //The configuration as written; `config` may have the automatic groups filled in.
+    sourceConfig?: Record<string, unknown>;
 }
 
 function previewsUnder(root: ParentNode, out: PreviewCard[] = []): PreviewCard[]
@@ -63,6 +65,6 @@ export function ownPreview(editor: Node, config: Record<string, unknown>, touche
         return near[0] ?? null;
     }
     const wanted = JSON.stringify(config);
-    const same   = near.filter((card) => JSON.stringify(card.config) === wanted);
+    const same   = near.filter((card) => JSON.stringify(card.sourceConfig ?? card.config) === wanted);
     return same.length === 1 ? same[0] : null;
 }

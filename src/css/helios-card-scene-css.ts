@@ -187,6 +187,25 @@ export const heliosCardStyles = css`
         -webkit-font-smoothing: antialiased;
     }
 
+    /*  A chip carrying two readings, or a name and its reading, grows past the shared width instead of clipping. */
+    .battery-pct-label.is-wide,
+    .helios-corner-chip.is-wide
+    {
+        width: auto;
+        min-width: 106px;
+    }
+    /*  chip-border: false. The padding-box clip goes with the border, or the pill would shrink by its width. */
+    ha-card.chips-borderless :is(.pv-pct-label, .battery-pct-label, .grid-label, .group-label, .solar-pct-label, .home-pill, .helios-corner-chip)
+    {
+        border-color: transparent;
+        background-clip: border-box;
+    }
+    /*  chip-shadow: false. The resting shadow only: the halo of the selected chip lives on ::after and stays. */
+    ha-card.chips-flat :is(.pv-pct-label, .battery-pct-label, .grid-label, .group-label, .solar-pct-label, .home-pill, .helios-corner-chip)
+    {
+        box-shadow: none;
+    }
+
     /*  Shared per-chip state for the four value chips (PV, battery, grid, monitoring group): same tier,
         centred, click-through, ink-coloured text. Only the border colour differs, set per chip below. */
     .pv-pct-label,
@@ -837,6 +856,8 @@ export const heliosCardStyles = css`
         /*  Above the arc-front lines (z 11) so a segment never crosses the W/m² readout; the sun disc
             (z 12) still paints on top. */
         z-index: 13;
+        /*  Grows upwards with chip-size, away from the disc it is pinned to. */
+        transform-origin: 50% 100%;
         color: var(--primary-text-color, #212121);
         /*  Configured irradiance colour (--solar-color, set inline), else the HA amber token so it stays distinct
             from the PV production chip (orange). */
@@ -991,6 +1012,8 @@ export const heliosCardStyles = css`
     .helios-corner-chip
     {
         position: relative;
+        /*  In flow, so chip-size has to be a size here, where the scene chips only scale. */
+        zoom: var(--helios-chip-scale, 1);
         border-color: var(--chip-color, #e53935);
         color: var(--primary-text-color, #212121);
     }

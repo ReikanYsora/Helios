@@ -169,6 +169,32 @@ export interface Translations
         chipHumidity:                string;
         chipCost:                    string;
         //Sections split out of "Entity display": group definitions and optional sensors.
+        chipSize:                    string;
+        chipSizeHint:                string;
+        chipBorder:                  string;
+        chipShadow:                  string;
+        chipLayout:                  string;
+        chipLayoutHint:              string;
+        chipLayoutDefault:           string;
+        chipLayoutVertical:          string;
+        chipLayoutHorizontal:        string;
+        chipLayoutBoth:              string;
+        chipOffset:                  string;
+        costChipMode:                string;
+        costChipRate:                string;
+        costChipDay:                 string;
+        chipSelfSufficiency:         string;
+        batteryChipModeBoth:         string;
+        customChips:                 string;
+        customChipsHint:             string;
+        customChipAdd:               string;
+        customChipRemove:            string;
+        customChipName:              string;
+        dcCoupled:                   string;
+        dcCoupledHint:               string;
+        autoGroups:                  string;
+        autoGroupsHint:              string;
+        groupMinPower:               string;
         groupsConfigTitle:           string;
         optionalSensors:             string;
         //Global display radius slider (0-250 m).

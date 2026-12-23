@@ -6,7 +6,7 @@ import { getSunPosition, computePvPercent, computeIrradianceWm2 } from '../core/
 import { getMoonPosition, getMoonPhase } from '../core/time/moon';
 import { fetchHomePointData, clearWeatherCache, type SampleHourly } from '../data/weather';
 import { fetchRawBuildings, interpretBuildings, buildingHeightM, clearBuildingsLocationCache } from './buildings';
-import { arrayTileCorners, arrayIncidence, arrayStandHeight, type ArrayLine } from './array-markers';
+import { arrayTileCorners, arrayIncidence, arrayStandHeight, reachAlong, spreadArrayLines, type ArrayPoint, type ArrayLine } from './array-markers';
 import { PERSPECTIVE, NEAR_PLANE } from './projection';
 import type { Point } from '../core/render-kit/geometry';
 import type { ArrayScene } from '../hud/hud';
@@ -19,7 +19,7 @@ import { fetchHorizonProfile, horizonAltAt, horizonPeak, HORIZON_MIN_PEAK_DEG, t
 import {
     CAMERA_PITCH_MIN_DEG, CAMERA_PITCH_MAX_DEG, CAMERA_PITCH_REST_DEG,
     SUN_ARC_RADIUS_M, SUN_ARC_SAMPLES, SUN_ARC_NIGHT_OPACITY, SUNRISE_SUNSET_ALTITUDE_DEG,
-    ARRAY_TILE_W_PX, ARRAY_TILE_L_PX, ARRAY_TILE_LIFT_M, DEG,
+    ARRAY_TILE_W_PX, ARRAY_TILE_L_PX, ARRAY_TILE_LIFT_M,
     SHARED_FETCH_CACHE_TTL_MS, AUTO_ROTATE_DEG_PER_SEC, AUTO_ROTATE_INACTIVITY_MS,
     BUILDINGS_REFETCH_DELAY_MS, METRES_PER_DEGREE, DAY_MS,
     RATE_LIMIT_BACKOFF_MS, OTHER_ERROR_BACKOFF_MS, HOME_MATCH_MAX_M, DAYLIGHT_ALTITUDE_DEG } from '../core/config/constants';
@@ -2310,29 +2310,28 @@ export class HeliosEngine
             }
         }
         roofM = roofM * heightScale + ARRAY_TILE_LIFT_M;
-        const roofReach = (fe: number, fn: number): number =>
+        //Out on the slope: a little over half way to the eaves of whatever building the point stands on.
+        const slope = (p: ArrayPoint, fe: number, fn: number): number =>
         {
-            let reach = 0;
-            for (const [x, y] of homeFp)
-            {
-                const d = x * fe + y * fn;
-                if (d > reach)
-                {
-                    reach = d;
-                }
-            }
+            const roof  = p.east === 0 && p.north === 0
+                ? homeFp
+                : buildings.find((b) => pointInPolygon(p.east, p.north, b.footprint))?.footprint ?? [];
+            const reach = reachAlong(roof, p, fe, fn);
             return reach > 0 ? reach * 0.55 : 3;
         };
+        const onHome = lines.map((l) => l.lat === null || l.lon === null);
+        const spots  = spreadArrayLines(
+            lines,
+            lines.map((l, i): ArrayPoint => onHome[i]
+                ? { east: 0, north: 0 }
+                : { east: (l.lon! - this.homeLon) * perLon, north: (l.lat! - this.homeLat) * perLat }),
+            onHome, slope, 2.3 * halfW);
         const sunPos = getSunPosition(now, this.homeLat, this.homeLon);
         const tiles: ArrayScene['tiles'] = [];
-        for (const line of lines)
+        for (const [i, line] of lines.entries())
         {
-            const onHome = line.lat === null || line.lon === null;
-            const fe = Math.sin(line.azimuth * DEG);
-            const fn = Math.cos(line.azimuth * DEG);
-            const east   = onHome ? fe * roofReach(fe, fn) : (line.lon! - this.homeLon) * perLon;
-            const north  = onHome ? fn * roofReach(fe, fn) : (line.lat! - this.homeLat) * perLat;
-            const base   = onHome ? roofM : arrayStandHeight(east, north, buildings, heightScale, ARRAY_TILE_LIFT_M);
+            const { east, north } = spots[i];
+            const base   = onHome[i] ? roofM : arrayStandHeight(east, north, buildings, heightScale, ARRAY_TILE_LIFT_M);
             const tracker = line.tracker !== null;
             const corners = arrayTileCorners(line.azimuth, line.tilt, halfW, halfL, tracker);
             const points: [number, number][] = [];

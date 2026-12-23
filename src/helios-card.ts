@@ -19,6 +19,8 @@ import
     showHorizonLine,
     horizonLineColor,
     alwaysDaylight,
+    valueDecimals,
+    powerUnit,
 } from './core/config/helios-config';
 import { chipSlotColor, chipSlotIcon } from './core/config/chip-appearance';
 import { buildDayProfile, daySlots, type ProfileStrand } from './data/period-totals/day-profile';
@@ -30,7 +32,7 @@ import { heliosCardStyles } from './css/helios-card-scene-css';
 import { weatherOverlay, WeatherRain, WeatherSnow, WeatherStorm, weatherLayers, type WxInput } from './scene/weather-fx';
 import { heliosTimelineStyles } from './css/helios-timeline-css';
 import { setServerTimeZone, setShowServerTime, serverMsOfDay } from './core/time/timezone';
-import { isDarkFromCss, resolveUiColor, formatTemperature, clearUiColorCache } from './core/format/format';
+import { isDarkFromCss, cssHex, resolveUiColor, formatTemperature, clearUiColorCache } from './core/format/format';
 import { refreshPv } from './data/sources/pv';
 import
 {
@@ -83,6 +85,10 @@ import { clearDurable } from './data/durable-cache';
 import { KeyedFetch } from './data/source-fetch';
 import { fetchHaSolarForecast, type SolarForecastPoint } from './data/energy-forecast';
 import { fetchForecastLayout } from './data/forecast-layout';
+import { dayCost, daySelfSufficiency } from './data/day-totals';
+import { customChipText, refreshCustomChips, type ValueBucket } from './data/sources/custom-chips';
+import { refreshAutoGroups, withAutoGroups, type AutoSlots } from './data/sources/auto-groups';
+import { chipBorder, chipScale, chipShadow, costChipMode, customChips, showSelfSufficiency } from './core/config/chip-options';
 import { saveWarmStart, restoreWarmStart, warmStartKey } from './card/warm-start';
 import type { ArrayLine } from './scene/array-markers';
 import { buildUnifiedStore, isStoreFresh, type UnifiedStoreHost, type UnifiedDataStore } from './data/unifiedStore';
@@ -232,6 +238,14 @@ export class HeliosCard extends LitElement
     //Per-device recorder `change` series (statConsumption id -> buckets) for the grouped + visible devices, feeding
     //the monitoring-group chips. Empty until the first fetch / when no device is grouped.
     @state() _deviceChangeSeries = new Map<string, ChangeBucket[]>();
+    //Past readings of the user's own chips (entity -> buckets).
+    @state() _customSeries = new Map<string, ValueBucket[]>();
+    _customFetch = new KeyedFetch();
+    //Devices holding the groups that fill themselves (group -> device).
+    _autoSlots: AutoSlots = new Map();
+    _autoFetch = new KeyedFetch();
+    //The configuration as the user wrote it. `config` is this one with the automatic groups filled in.
+    private _userConfig?: HeliosConfig;
     _deviceChangeFetch = new KeyedFetch();
     @state() _deviceRateSeries = new Map<string, RateBucket[]>();
     _deviceRateFetch = new KeyedFetch();
@@ -441,13 +455,25 @@ export class HeliosCard extends LitElement
         {
             throw new Error('Invalid HELIOS configuration');
         }
-        this.config = { ...config };
+        this._userConfig = { ...config };
+        this._applyAutoGroups();
         //The rolling window is driven by the timeline mode (timeline/timeline-modes.ts) + the persisted choice, so
         //setConfig doesn't seed it.
         //The weather master switch follows the config (default on); the layers re-apply via updated().
         this._wxOn = weatherEnabled(this.config);
         //Re-arm (or stop) the "No UI" idle fade when the option changes.
         this._scheduleUiHide();
+    }
+
+    //The configuration as written, for the editor to recognise its own preview by.
+    public get sourceConfig(): HeliosConfig | undefined
+    {
+        return this._userConfig;
+    }
+
+    private _applyAutoGroups(): void
+    {
+        this.config = withAutoGroups(this._userConfig!, this._autoSlots, this._energyDefaults, this.hass, this);
     }
 
     //Apply the active rolling-window span to engine, store and timeline. Called from setConfig and the
@@ -912,6 +938,8 @@ export class HeliosCard extends LitElement
         this._deviceChangeFetch.reset();
         this._deviceRateSeries            = new Map();
         this._deviceRateFetch.reset();
+        this._customFetch.reset();
+        this._autoFetch.reset();
         this._irradianceHistory           = null;
         this._irradianceFetchKey          = '';
         this._weatherOverrideState        = new Map();
@@ -1265,20 +1293,89 @@ export class HeliosCard extends LitElement
             </div>`;
     }
 
-    //Cost chip: the live NET money rate in the user's currency per hour. Fixed, user-configurable colour
-    //+ icon like every other chip (no sign-driven colour); spend vs earn is carried by the value's sign (a negative
-    //rate means you are earning). Tap it like any chip to bring up its cost curve. Hidden when turned off or when no
-    //cost is configured (no resolvable rate).
+    //The instant the day's totals run to: the cursor while scrubbing, else now.
+    private _chipInstantMs(): number
+    {
+        return !this._isLiveMode && this._selectedTime ? this._selectedTime.getTime() : Date.now();
+    }
+
+    //Cost chip: the live NET money rate in the user's currency per hour, or the day so far. Fixed, user-configurable
+    //colour + icon like every other chip (no sign-driven colour); spend vs earn is carried by the value's sign (negative
+    //means you are earning). Tap it like any chip to bring up its cost curve. Hidden when turned off or when no cost is
+    //configured (nothing to compute it from).
     private _renderCostChip(): TemplateResult | typeof nothing
     {
-        if (!showCost(this.config) || this._costRate === null)
+        const daily  = costChipMode(this.config) === 'day';
+        const amount = daily ? dayCost(this, this._chipInstantMs()) : this._costRate;
+        if (!showCost(this.config) || amount === null)
         {
             return nothing;
         }
         const hidden = this._dayCurveOpen && this._chartTarget !== 'cost';
-        const val = this._costRate
-            .toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        return this._cornerChip('cost', `${val} ${this._currency}/h`, hidden);
+        const val = amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return this._cornerChip('cost', `${val} ${this._currency}${daily ? '' : '/h'}`, hidden);
+    }
+
+    //A corner chip that is a reading and nothing else: no chart of its own, so no target. `entity` opens Home
+    //Assistant's own dialog, which is where that entity's history is.
+    private _readoutChip(o: { text: string; icon: string; color: string; name: string; entity?: string; label?: boolean }): TemplateResult
+    {
+        const wide = o.label && o.name !== '';
+        return html`
+            <div
+                class="helios-corner-chip ${wide ? 'is-wide' : ''} ${this._dayCurveOpen ? 'is-slot-hidden' : ''}"
+                style=${`--chip-color:${o.color}`}
+                title=${o.name || nothing}
+                role=${o.entity ? 'button' : nothing}
+                tabindex=${o.entity ? '0' : nothing}
+                data-entity=${o.entity ?? nothing}
+                @click=${o.entity ? this._onCustomChipClick : undefined}
+            >
+                ${o.icon ? html`<ha-icon icon=${o.icon}></ha-icon>` : nothing}
+                <span>${wide ? `${o.name} ${o.text}` : o.text}</span>
+            </div>`;
+    }
+
+    private _onCustomChipClick = (e: Event): void =>
+    {
+        const entityId = (e.currentTarget as HTMLElement).dataset.entity;
+        this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId }, bubbles: true, composed: true }));
+    };
+
+    //Share of the day's consumption the home covered by itself, up to the instant shown. No forecast of it, so it steps
+    //aside when the cursor is ahead of now, like the other measured chips.
+    private _renderSelfSufficiencyChip(): TemplateResult | typeof nothing
+    {
+        const atMs  = this._chipInstantMs();
+        const share = showSelfSufficiency(this.config) && atMs <= Date.now() + 60_000 ? daySelfSufficiency(this, atMs) : null;
+        return share === null ? nothing : this._readoutChip({
+            text:  `${Math.round(share * 100)} %`,
+            icon:  chipSlotIcon(this.config, 'selfSufficiency'),
+            color: chipSlotColor(this, this.config, 'selfSufficiency'),
+            name:  pickTranslations(this.hass?.language).editor.chipSelfSufficiency,
+        });
+    }
+
+    private _renderCustomChips(): TemplateResult[]
+    {
+        const live = this._isLiveMode || !this._selectedTime;
+        const atMs = live ? null : this._selectedTime!.getTime();
+        if (atMs !== null && atMs > Date.now() + 60_000)
+        {
+            return [];
+        }
+        return customChips(this.config).map((c) =>
+        {
+            const attrs = this.hass?.states?.[c.entity]?.attributes ?? {};
+            return this._readoutChip({
+                text:   customChipText(this, c.entity, atMs, valueDecimals(this.config), powerUnit(this.config)),
+                icon:   c.icon || (typeof attrs.icon === 'string' ? attrs.icon : ''),
+                color:  resolveUiColor(this, c.color, cssHex(this, '--primary-color', '#03a9f4')),
+                name:   c.name || String(attrs.friendly_name ?? c.entity),
+                entity: c.entity,
+                label:  c.name !== '',
+            });
+        });
     }
 
     //Push the resolved weather onto the host as --wx-* vars (scene grade + overlay strengths) and drive the
@@ -1558,7 +1655,9 @@ export class HeliosCard extends LitElement
         refreshWeatherOverrides(this);
         //Per-device consumption series for the monitoring groups (fire-and-forget; keyed so an unchanged id-set +
         //window is a no-op; clears itself when no device is grouped).
+        refreshAutoGroups(this, this._userConfig, () => this._applyAutoGroups());
         refreshDeviceConsumption(this);
+        refreshCustomChips(this);
         //Solar forecast: read natively from HA's Energy dashboard (energy/solar_forecast). Non-fatal; with
         //no forecast source configured the call returns empty and the curve doesn't render. On the refresh
         //chain (which energy-prefs changes re-trip), so a freshly configured source lands next pass.
@@ -1671,10 +1770,12 @@ export class HeliosCard extends LitElement
             cardThemeClass,
             cameraLocked      ? 'camera-locked'  : '',
             this.preview      ? 'helios-edit'    : '',
+            chipBorder(this.config) ? '' : 'chips-borderless',
+            chipShadow(this.config) ? '' : 'chips-flat',
         ].filter(Boolean).join(' ');
         //Selected-chip accent for the timeline + period-selector top borders (always), plus the detail-panel
         //accent (same colour) only when the panel is open.
-        const cardStyle = `--tb-accent:${activeChipColor}${infoOpen ? `; --detail-accent:${activeChipColor}` : ''}`;
+        const cardStyle = `--helios-chip-scale:${chipScale(this.config)};--tb-accent:${activeChipColor}${infoOpen ? `; --detail-accent:${activeChipColor}` : ''}`;
         //Whether the bottom timeline chrome is on screen. Also lifts the weather chips clear of it (.has-timeline).
         const timelineShown = hasHomeCoords && this._timeRange && showTimeline(this.config);
 
@@ -1694,6 +1795,8 @@ export class HeliosCard extends LitElement
                     ${this._renderCostChip()}
                     ${this._renderTempChip()}
                     ${this._renderHumidityChip()}
+                    ${this._renderSelfSufficiencyChip()}
+                    ${this._renderCustomChips()}
                 </div>
 
                 ${timelineShown ? html`

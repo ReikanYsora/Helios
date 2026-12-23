@@ -12,8 +12,10 @@ import { mixHex } from '../core/render-kit/hex';
 import { ARRAY_MARKER_COLOR } from '../core/config/constants';
 import { currentPvRate, pvRateAtTime, pvNormalizeToWatts, formatPvValue, resolvePvLiveEntity } from '../data/sources/pv';
 import { batterySampleAtTime, formatBatteryPower, resolveBatteryEntities } from '../data/sources/battery';
-import { buildArcSegments, flowDuration, type LabelLayout, type ArcSegment, type SunScene, type MoonScene } from './hud';
+import { buildArcSegments, flowDuration, type ArcSegment, type SunScene, type MoonScene } from './hud';
 import { nudgeToHomePill } from './hud-geometry';
+import { arrangeChips, type ArrangedLayout } from './chip-layout';
+import { chipOffset, dcCoupled, groupMinPowerW, type PlacedChip } from '../core/config/chip-options';
 import { clipSegment, clipPolygon, cardClipRect, pointOutside, pointsAttr, type ClipRect } from '../core/render-kit/geometry';
 import { formatGridValue } from '../data/sources/grid';
 import { activeGroups, groupLivePowerW, groupPowerWAt } from '../data/sources/device-consumption';
@@ -82,6 +84,11 @@ export class SceneHudController
     //must reuse the live leader colour rather than the window-dominant chartAccentColor).
     public _gridLeaderColor    = 'var(--energy-grid-consumption-color, #488fc2)';
     public _batteryLeaderColor = 'var(--energy-battery-out-color, #4db6ac)';
+
+    //Chip magnification of the current render: the docking outline and the leaders' stand-offs are in chip-sized px.
+    private _chipScale = 1;
+    //Groups drawn at the last render, so one hovering around the hiding threshold does not blink.
+    private _groupsOnShow = new Set<number>();
 
     //Arc-segment + ridge-polygon memo, both keyed on the sunScene object reference: refreshHud's sunSceneEq()
     //already keeps that reference stable across renders when nothing about the sun/ridge geometry changed, so a
@@ -152,15 +159,15 @@ export class SceneHudController
     {
         return nudgeToHomePill(
             chipX, chipY, homeX, homeY,
-            HOME_PILL_HALF_WIDTH_PX,
-            HOME_PILL_HALF_HEIGHT_PX,
+            HOME_PILL_HALF_WIDTH_PX * this._chipScale,
+            HOME_PILL_HALF_HEIGHT_PX * this._chipScale,
         );
     }
 
     //Build a rounded L from a chip to the home pill: horizontal leg toward the home's vertical axis,
     //fillet, vertical leg to the pill border. chipX/chipY is the chip centre; the leader starts at the
     //chip edge nudged CHIP_HOME_NUDGE_PX toward the home.
-    private _buildLPathToHome(layout: LabelLayout | null, chipX: number, chipY: number): string
+    private _buildLPathToHome(layout: ArrangedLayout | null, chipX: number, chipY: number): string
     {
         if (!layout)
         {
@@ -171,13 +178,13 @@ export class SceneHudController
         //Chip-side start: nudge horizontally toward home.
         const dirH = homeX > chipX ? 1 : -1;
         const dirV = homeY > chipY ? 1 : -1;
-        const sx = chipX + dirH * CHIP_HOME_NUDGE_PX;
+        const sx = chipX + dirH * CHIP_HOME_NUDGE_PX * layout.scale;
         const sy = chipY;
         //Land the vertical leg ~13 px off centre so two leaders on the same row don't collide on the
         //pill's axis. That x sits over the stadium's flat edge, so the leg docks at the half-height.
-        const HOME_PILL_QUARTER_X = 13;
+        const HOME_PILL_QUARTER_X = 13 * layout.scale;
         const ex = homeX - dirH * HOME_PILL_QUARTER_X;
-        const ey = homeY - dirV * HOME_PILL_HALF_HEIGHT_PX;
+        const ey = homeY - dirV * HOME_PILL_HALF_HEIGHT_PX * layout.scale;
         //Fillet radius, clamped to fit inside both legs of the L.
         const FILLET_R = 12;
         const r = Math.min(FILLET_R, Math.abs(ex - sx) / 2, Math.abs(ey - sy) / 2);
@@ -208,12 +215,12 @@ export class SceneHudController
         return `M ${sx.toFixed(1)},${sy.toFixed(1)} L ${preX.toFixed(1)},${sy.toFixed(1)} Q ${ex.toFixed(1)},${sy.toFixed(1)} ${ex.toFixed(1)},${postY.toFixed(1)} L ${ex.toFixed(1)},${ey.toFixed(1)}`;
     }
 
-    //Straight vertical lead from the home pill's bottom edge down to a chip centred on the home's x-axis (chip
-    //x == home x). The bead runs home -> chip; the segment under the chip is hidden by its opaque background.
-    private _buildVerticalLeadFromHome(layout: LabelLayout, x: number, chipY: number): string
+    //Straight vertical lead from the home pill's edge to a chip centred on the home's x-axis (chip x == home x), on
+    //whichever side the chip stands. The bead runs home -> chip; the segment under the chip is hidden by its opaque background.
+    private _buildVerticalLeadFromHome(layout: ArrangedLayout, x: number, chipY: number): string
     {
-        const homeBottomY = layout.home.y + HOME_PILL_HALF_HEIGHT_PX;
-        return `M ${x.toFixed(1)},${homeBottomY.toFixed(1)} L ${x.toFixed(1)},${chipY.toFixed(1)}`;
+        const homeEdgeY = layout.home.y + (chipY > layout.home.y ? 1 : -1) * HOME_PILL_HALF_HEIGHT_PX * layout.scale;
+        return `M ${x.toFixed(1)},${homeEdgeY.toFixed(1)} L ${x.toFixed(1)},${chipY.toFixed(1)}`;
     }
 
     //One sunrise/sunset marker: a glyph + local time pinned just OUTSIDE the arc at the horizon crossing
@@ -246,6 +253,13 @@ export class SceneHudController
         `;
     }
 
+    //Whether a group keeps its chip under 'group-min-power'. It leaves under the threshold and comes back a little above
+    //it; the group the chart is on stays while it is selected, and a group without a power reading is left alone.
+    private _groupStays(g: number, watts: number | null, minW: number, selected: boolean): boolean
+    {
+        return minW <= 0 || selected || watts === null || Math.abs(watts) >= minW * (this._groupsOnShow.has(g) ? 1 : 1.2);
+    }
+
     //Resolve the whole chip/leader/arc/sun model for this frame and return the HUD template fragment (the chip
     //divs + the leader / arc / solar SVG layers + the home pill). Called once per card render.
     public render(): TemplateResult
@@ -269,7 +283,11 @@ export class SceneHudController
 
         //Always-visible chip anchors come pre-projected from engine.projectHomeLabelLayout(). Suppressed until
         //both the layout (map ready) and a data value exist.
-        const layout         = this.host._labelLayout;
+        const layout         = this.host._labelLayout ? arrangeChips(this.host._labelLayout, this.host.config) : null;
+        const k              = layout?.scale ?? 1;
+        this._chipScale      = k;
+        //Appended to the chips' own transform; nothing at the default size, so nothing changes there.
+        const chipZoom       = k === 1 ? '' : ` scale(${k})`;
 
         //Per-chip visibility from the "Entity display" config (each defaults visible). Home visibility (the
         //neutral-ring swap) is handled separately at the home pill.
@@ -481,16 +499,24 @@ export class SceneHudController
         //Idle: power within sensor-noise margin of zero (+/-5 W). The leader is still drawn (keeps the
         //spatial relationship) but the dash flow is frozen and the arrow hidden, since any motion would
         //be misleading.
-        const batteryIdle = showPowerChip && batteryWattsForFlow < 5;
-        const batteryFlowDuration = flowDuration(batteryWattsForFlow, flowRefW);
+        //On a DC-coupled system the lead to the home carries what leaves the bus the panels and the battery share:
+        //the production less what stays in the battery. Negative, the house (the grid behind it) is charging it.
+        const busToHomeW = showPowerChip
+            ? (usagePvW ?? 0) - pvNormalizeToWatts(activeBatteryPower!, activeBatteryUnit)
+            : 0;
+        const dc = dcCoupled(cfg) && showBatteryChip && showPowerChip;
+        const batteryLeadW        = dc ? Math.abs(busToHomeW) : batteryWattsForFlow;
+        const batteryLeadInward   = dc ? busToHomeW < 0 : batteryCharging;
+        const batteryIdle         = showPowerChip && batteryLeadW < 5;
+        const batteryFlowDuration = flowDuration(batteryLeadW, flowRefW);
 
         //PV_HALF_HEIGHT_PX places the top of a leader's vertical leg flush against PV's bottom edge so the
         //line emerges from the chip, not inside it.
-        const PV_HALF_HEIGHT_PX    = 11;
+        const PV_HALF_HEIGHT_PX    = 11 * k;
         //Half-width of the PV chip, used by the solar-ray target snap. Sized to the narrowest realistic
         //text ("0 W") so the snap lands at-or-before the chip border even on short text and the ray never
         //draws over the chip body.
-        const PV_HALF_WIDTH_PX  = 28;
+        const PV_HALF_WIDTH_PX  = 28 * k;
 
         //Single fused battery chip anchor.
         const batteryChipX = layout?.batteryLabel.x ?? 0;
@@ -501,14 +527,20 @@ export class SceneHudController
         const batteryChipIcon = chipSlotIcon(cfg, batteryCharging ? 'batteryCharge' : 'batteryDischarge', batteryLevelIcon(showSocChip ? activeBatterySoc : null, batteryCharging));
         //Readout follows the configured mode (power by default, or SoC), each falling back to the other when its
         //own value is unavailable, so a power-only or SoC-only install still shows something.
-        const batteryChipText = batteryChipMode(cfg) === 'soc'
-            ? (showSocChip ? batterySocText : batteryPowerText)
-            : (showPowerChip ? batteryPowerText : batterySocText);
+        const batteryMode     = batteryChipMode(cfg);
+        const batteryShowsTwo = batteryMode === 'both' && showSocChip && showPowerChip;
+        const batteryChipText = batteryShowsTwo
+            ? `${batteryPowerText} · ${batterySocText}`
+            : (batteryMode === 'soc'
+                ? (showSocChip ? batterySocText : batteryPowerText)
+                : (showPowerChip ? batteryPowerText : batterySocText));
         //Single battery <-> home lead: the battery is just a node on the home hub, like every other chip. The bead
         //runs battery -> home while discharging (it feeds the house) and home -> battery while charging; idle leaves
-        //a static connector. We deliberately draw NO PV -> battery lead: whether a charge comes from solar or the
-        //grid is not measured (an AC-coupled or grid-charged battery would make that source wrong), and inventing
-        //that split is the one thing the card never does. The lead's magnitude is still the real battery power.
+        //a static connector. We deliberately draw NO PV -> battery lead by default: whether a charge comes from solar or
+        //the grid is not measured (an AC-coupled or grid-charged battery would make that source wrong), and inventing
+        //that split is the one thing the card never does. The lead's magnitude is still the real battery power. A
+        //DC-coupled system is the exception, by its wiring and on the user's word: there the panels feed the battery's
+        //bus and nothing else, so the production lead goes to the battery.
         const batteryHomeLeaderPath = (layout && showBatteryChip)
             ? this._buildLPathToHome(layout, batteryChipX, batteryChipY)
             : '';
@@ -522,8 +554,8 @@ export class SceneHudController
         //  4 groups -> four-corner fan-out.
         //Live value = the sum of the group's device stat_rate; colour = the group's graph colour; a number badge
         //carries the group id. Every lead's bead runs home -> chip (power leaving to the group's devices).
-        const HOME_PILL_WIDTH_PX  = 96;
-        const GROUP_CHIP_HALF_W   = 48;
+        const HOME_PILL_WIDTH_PX  = 96 * k;
+        const GROUP_CHIP_HALF_W   = 48 * k;
         //Bead cadence: fastest at the shared flow reference, dropped below ~5 W (recorder noise), like the grid/battery beads.
         const GROUP_BEAD_CAP_W    = flowRefW;
         const GROUP_BEAD_IDLE_W   = 5;
@@ -538,8 +570,8 @@ export class SceneHudController
         ];
         //Geometry primitives read back from the projected layout so the dynamic slots track the home + kiosk
         //scale: the two side columns (grid/battery x), the home's x, and the two group rows below the home.
-        const groupLeftX   = layout?.gridLabel.x       ?? 0;
-        const groupRightX  = layout?.batteryLabel.x    ?? 0;
+        const groupLeftX   = layout?.leftX             ?? 0;
+        const groupRightX  = layout?.rightX            ?? 0;
         const groupCenterX = layout?.home.x            ?? 0;
         const groupRow1Y   = layout?.groupLabels[0]?.y ?? 0;
         const groupRow2Y   = layout?.groupLabels[1]?.y ?? 0;
@@ -548,48 +580,60 @@ export class SceneHudController
         //Group consumption has no forecast, so scrubbing into the future hides the group chips (and their leaders)
         //entirely, the same way the PV chip drops out of a future scrub with no prediction (scrubFuture above).
         const activeGroupList = (layout && !scrubFuture)
-            ? activeGroups(this.host.config, this.host._energyDefaults).filter(g => groupChipVisible(cfg, g) && keeps(groupTarget(g)))
+            ? activeGroups(this.host.config, this.host._energyDefaults)
+                .filter(g => groupChipVisible(cfg, g) && keeps(groupTarget(g)))
+                .map(g => ({ g, watts: groupScrubMs !== null ? groupPowerWAt(this.host, g, groupScrubMs) : groupLivePowerW(this.host, g) }))
+                .filter(({ g, watts }) => this._groupStays(g, watts, groupMinPowerW(cfg), active === groupTarget(g)))
             : [];
+        this._groupsOnShow    = new Set(activeGroupList.map(({ g }) => g));
         const groupCount      = activeGroupList.length;
         const groupChips = layout
-            ? activeGroupList.map((g, i) =>
+            ? activeGroupList.map(({ g, watts }, i) =>
             {
                 //Slot + lead per (index within the active set, total count). `reverse` flips the bead so it runs
                 //home -> chip even on the horizontal leads (which are geometrically built chip -> home).
                 let anchor:   { x: number; y: number };
                 let leadPath: string;
                 let reverse = false;
+                const nudge   = chipOffset(cfg, `group-${g}` as PlacedChip);
+                const at      = (x: number, y: number): { x: number; y: number } => ({ x: x + nudge.x, y: y + nudge.y });
+                //The chip's edge on the home's side.
+                const innerOf = (x: number): number => x + Math.sign(layout.home.x - x) * GROUP_CHIP_HALF_W;
+                //Lead to a chip centred under the home: straight, unless the user moved it clear of the home's axis.
+                const centreLead = (a: { x: number; y: number }): string => Math.abs(a.x - groupCenterX) < GROUP_CHIP_HALF_W
+                    ? this._buildVerticalLeadFromHome(layout, groupCenterX, a.y)
+                    : this._buildLPath(layout.home.x, layout.home.y, innerOf(a.x), a.y, true);
                 if (groupCount === 1)
                 {
                     //Single group sits on the lower row, at the same height as the centred chip of the 3-group case.
-                    anchor   = { x: groupCenterX, y: groupRow2Y };
-                    leadPath = this._buildVerticalLeadFromHome(layout, groupCenterX, anchor.y);
+                    anchor   = at(groupCenterX, groupRow2Y);
+                    leadPath = centreLead(anchor);
                 }
                 else if (groupCount === 4)
                 {
                     //Four-corner arrangement: slots [top-left, bottom-left, top-right, bottom-right].
                     const isLeft  = i < 2;
-                    anchor        = { x: isLeft ? groupLeftX : groupRightX, y: i % 2 === 0 ? groupRow1Y : groupRow2Y };
-                    const innerX  = isLeft ? anchor.x + GROUP_CHIP_HALF_W : anchor.x - GROUP_CHIP_HALF_W;
-                    const attachX = layout.home.x + (GROUP_ATTACH_FRAC[i] - 0.5) * HOME_PILL_WIDTH_PX;
-                    const attachY = layout.home.y + HOME_PILL_HALF_HEIGHT_PX;
-                    leadPath      = this._buildLPath(attachX, attachY, innerX, anchor.y, true);
+                    anchor        = at(isLeft ? groupLeftX : groupRightX, i % 2 === 0 ? groupRow1Y : groupRow2Y);
+                    //Either way round: the lead leaves the pill on the chip's side and meets the chip's inner edge.
+                    const across  = Math.sign(groupRightX - groupLeftX) || 1;
+                    const attachX = layout.home.x + across * (GROUP_ATTACH_FRAC[i] - 0.5) * HOME_PILL_WIDTH_PX;
+                    const attachY = layout.home.y + (anchor.y > layout.home.y ? 1 : -1) * HOME_PILL_HALF_HEIGHT_PX * k;
+                    leadPath      = this._buildLPath(attachX, attachY, innerOf(anchor.x), anchor.y, true);
                 }
                 else if (i < 2)
                 {
                     //2 or 3 groups: the first two sit left/right on the top row, with a grid/battery-style
                     //horizontal lead leaving the chip's mid-height and docking on the home pill.
-                    anchor   = { x: i === 0 ? groupLeftX : groupRightX, y: groupRow1Y };
+                    anchor   = at(i === 0 ? groupLeftX : groupRightX, groupRow1Y);
                     leadPath = this._buildLPathToHome(layout, anchor.x, anchor.y);
                     reverse  = true;
                 }
                 else
                 {
                     //3 groups: the third is centred below (lower row) with a vertical lead.
-                    anchor   = { x: groupCenterX, y: groupRow2Y };
-                    leadPath = this._buildVerticalLeadFromHome(layout, groupCenterX, anchor.y);
+                    anchor   = at(groupCenterX, groupRow2Y);
+                    leadPath = centreLead(anchor);
                 }
-                const watts   = groupScrubMs !== null ? groupPowerWAt(this.host, g, groupScrubMs) : groupLivePowerW(this.host, g);
                 const color   = monitoringGroupColor(this.host.config, g);
                 //Group pastille glyph: the configured icon, else the group number (so groups stay distinguishable).
                 const icon    = monitoringGroupIcon(this.host.config, g);
@@ -833,22 +877,23 @@ export class SceneHudController
         //Leader endpoint = the home pill's border on the chip-to-home axis (the shared docking
         //point for every chip leader).
         const pvX1 = layout!.pvLabel.x;
-        const pvY1 = layout!.pvLabel.y + PV_HALF_HEIGHT_PX;
+        const pvY1 = layout!.pvLabel.y + (layout!.pvLabel.y > layout!.home.y ? -1 : 1) * PV_HALF_HEIGHT_PX;
         const pvHomeEnd = this._nudgeToHomePill(
             pvX1, pvY1,
                         layout!.home.x, layout!.home.y,
         );
+        const pvLeadPath = dc
+            ? this._buildLPath(pvX1, layout!.pvLabel.y, batteryChipX,
+                batteryChipY + (batteryChipY > layout!.pvLabel.y ? -1 : 1) * PV_HALF_HEIGHT_PX, false)
+            : `M ${pvX1},${pvY1} L ${pvHomeEnd.x},${pvHomeEnd.y}`;
         return html`
                     <svg class="pv-home-leader-svg">
-                        <line
+                        <path
                             class="pv-home-leader-line"
                             style="--pv-leader-color:${pvColor}"
-                            x1=${pvX1}
-                            y1=${pvY1}
-                            x2=${pvHomeEnd.x}
-                            y2=${pvHomeEnd.y}
-                        ></line>
-                        ${!pvIdle ? guard([pvColor, pvFlowDuration, pvX1, pvY1, pvHomeEnd.x, pvHomeEnd.y], () => svg`
+                            d=${pvLeadPath}
+                        ></path>
+                        ${!pvIdle ? guard([pvColor, pvFlowDuration, pvLeadPath], () => svg`
                             <!--  Filled disc riding the leader from the PV chip to the home, speed
                                   proportional to live production. No rotate="auto": a disc has no orientation.
                                   guard()ed on its own inputs, same reason as every flow bead below: this whole
@@ -864,7 +909,7 @@ export class SceneHudController
                                 <animateMotion
                                     dur="${pvFlowDuration}s"
                                     repeatCount="indefinite"
-                                    path="M ${pvX1},${pvY1} L ${pvHomeEnd.x},${pvHomeEnd.y}"
+                                    path=${pvLeadPath}
                                 ></animateMotion>
                             </circle>
                         `) : nothing}
@@ -874,7 +919,7 @@ export class SceneHudController
                 ${showPvLabel ? html`
                     <div
                         class="pv-pct-label ${isPvPredicted ? 'is-predicted' : ''} ${interactive && this.host._chartTarget === 'production' ? 'is-chart-active' : ''} ${this.host._dayCurveOpen ? 'is-curve-on' : ''}"
-                        style="transform:translate(${layout!.pvLabel.x}px,${layout!.pvLabel.y}px) translate(-50%,-50%); --pv-leader-color:${pvColor}; --chip-color:${pvColor}"
+                        style="transform:translate(${layout!.pvLabel.x}px,${layout!.pvLabel.y}px) translate(-50%,-50%)${chipZoom}; --pv-leader-color:${pvColor}; --chip-color:${pvColor}"
                         role=${interactive ? 'button' : nothing}
                         tabindex=${interactive ? '0' : nothing}
                         data-target="production"
@@ -896,7 +941,7 @@ export class SceneHudController
                                 style="--battery-leader-color:${batteryLeaderColor}"
                                 d="${batteryHomeLeaderPath}"
                             ></path>
-                            ${(showPowerChip && !batteryIdle) ? guard([batteryLeaderColor, batteryFlowDuration, batteryHomeLeaderPath, batteryCharging], () => svg`
+                            ${(showPowerChip && !batteryIdle) ? guard([batteryLeaderColor, batteryFlowDuration, batteryHomeLeaderPath, batteryLeadInward], () => svg`
                                 <circle
                                     class="battery-leader-bead"
                                     r="3"
@@ -906,16 +951,16 @@ export class SceneHudController
                                         dur="${batteryFlowDuration}s"
                                         repeatCount="indefinite"
                                         path="${batteryHomeLeaderPath}"
-                                        keyPoints=${batteryCharging ? '1;0' : nothing}
-                                        keyTimes=${batteryCharging ? '0;1' : nothing}
+                                        keyPoints=${batteryLeadInward ? '1;0' : nothing}
+                                        keyTimes=${batteryLeadInward ? '0;1' : nothing}
                                     ></animateMotion>
                                 </circle>
                             `) : nothing}
                         ` : nothing}
                     </svg>
                     <div
-                        class="battery-pct-label ${interactive && this.host._chartTarget === 'battery' ? 'is-chart-active' : ''} ${curveOn && active === 'battery' ? 'is-curve-on' : ''}"
-                        style="transform:translate(${batteryChipX}px,${batteryChipY}px) translate(-50%,-50%); --battery-leader-color:${batteryLeaderColor}"
+                        class="battery-pct-label ${batteryShowsTwo ? 'is-wide' : ''} ${interactive && this.host._chartTarget === 'battery' ? 'is-chart-active' : ''} ${curveOn && active === 'battery' ? 'is-curve-on' : ''}"
+                        style="transform:translate(${batteryChipX}px,${batteryChipY}px) translate(-50%,-50%)${chipZoom}; --battery-leader-color:${batteryLeaderColor}"
                         role=${interactive ? 'button' : nothing}
                         tabindex=${interactive ? '0' : nothing}
                         data-target="battery"
@@ -952,7 +997,7 @@ export class SceneHudController
                     </svg>
                     <div
                         class="grid-label ${interactive && this.host._chartTarget === 'grid' ? 'is-chart-active' : ''} ${curveOn && active === 'grid' ? 'is-curve-on' : ''}"
-                        style="transform:translate(${layout!.gridLabel.x}px,${layout!.gridLabel.y}px) translate(-50%,-50%); --grid-leader-color:${gridLeaderColor}"
+                        style="transform:translate(${layout!.gridLabel.x}px,${layout!.gridLabel.y}px) translate(-50%,-50%)${chipZoom}; --grid-leader-color:${gridLeaderColor}"
                         role=${interactive ? 'button' : nothing}
                         tabindex=${interactive ? '0' : nothing}
                         data-target="grid"
@@ -984,7 +1029,7 @@ export class SceneHudController
                     </svg>
                     <div
                         class="group-label ${interactive && this.host._chartTarget === groupTarget(gc.g) ? 'is-chart-active' : ''} ${curveOn && active === groupTarget(gc.g) ? 'is-curve-on' : ''}"
-                        style="transform:translate(${gc.anchor.x}px,${gc.anchor.y}px) translate(-50%,-50%); --group-color:${gc.color}"
+                        style="transform:translate(${gc.anchor.x}px,${gc.anchor.y}px) translate(-50%,-50%)${chipZoom}; --group-color:${gc.color}"
                         role=${interactive ? 'button' : nothing}
                         tabindex=${interactive ? '0' : nothing}
                         data-target=${groupTarget(gc.g)}
@@ -1295,7 +1340,7 @@ export class SceneHudController
                 ${showSunLabel ? html`
                     <div
                         class="solar-pct-label ${interactive && this.host._chartTarget === 'irradiance' ? 'is-chart-active' : ''} ${curveOn && active === 'irradiance' ? 'is-curve-on' : ''}"
-                        style="transform:translate(${sunScene!.sun.x}px,${sunScene!.sun.y - 22}px) translate(-50%,-100%); --solar-color:${irradChipColor}"
+                        style="transform:translate(${sunScene!.sun.x}px,${sunScene!.sun.y - 22}px) translate(-50%,-100%)${chipZoom}; --solar-color:${irradChipColor}"
                         role=${interactive ? 'button' : nothing}
                         tabindex=${interactive ? '0' : nothing}
                         data-target="irradiance"
@@ -1321,11 +1366,11 @@ export class SceneHudController
                       ring: a bare contact point the leads converge on, the scene still visible through it.  -->
                 ${hasHomeCoords && layout !== null && showHomeElement
         ? (homeHidden
-            ? html`<div class="home-ring" style="transform:translate(${layout!.home.x}px,${layout!.home.y}px) translate(-50%,-50%); --home-ring-color:${chipSlotColor(this.host, cfg, 'home')}"></div>`
+            ? html`<div class="home-ring" style="transform:translate(${layout!.home.x}px,${layout!.home.y}px) translate(-50%,-50%)${chipZoom}; --home-ring-color:${chipSlotColor(this.host, cfg, 'home')}"></div>`
             : html`
                     <div
                         class="home-pill ${this.host._homeHover ? 'is-hovered' : ''} ${interactive && this.host._chartTarget === 'consumption' ? 'is-chart-active' : ''} ${curveOn && active === 'consumption' ? 'is-curve-on' : ''}"
-                        style="transform:translate(${layout!.home.x}px,${layout!.home.y}px) translate(-50%,-50%)"
+                        style="transform:translate(${layout!.home.x}px,${layout!.home.y}px) translate(-50%,-50%)${chipZoom}"
                         role=${interactive ? 'button' : nothing}
                         tabindex=${interactive ? '0' : nothing}
                         data-target="consumption"

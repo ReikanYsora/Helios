@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { arrayTileCorners, arrayIncidence, arrayStandHeight, parseForecastLayout } from '../src/scene/array-markers';
+import { arrayTileCorners, arrayIncidence, arrayStandHeight, parseForecastLayout, reachAlong, spreadArrayLines } from '../src/scene/array-markers';
 
 const close = (a: number, b: number, eps = 1e-9): boolean => Math.abs(a - b) <= eps;
 
@@ -111,5 +111,28 @@ describe('arrayStandHeight', () =>
     {
         const annex = { footprint: square(0, 0, 4), height: 10, isHome: false };
         expect(arrayStandHeight(1, 1, [home, annex], 1, 0)).toBeCloseTo(10);
+    });
+});
+
+describe('several lines on one roof (#460)', () =>
+{
+    const roof: [number, number][] = [[-6, -4], [6, -4], [6, 4], [-6, 4]];
+    const slope = (p: { east: number; north: number }, fe: number, fn: number): number => reachAlong(roof, p, fe, fn) / 2;
+    const at = (east: number, north = 0) => ({ east, north });
+    const round = (points: { east: number; north: number }[]) => points.map((p) => [Math.round(p.east * 10) / 10 + 0, Math.round(p.north * 10) / 10 + 0]);
+
+    it('puts an east and a west line entered at the same address on their own side', () =>
+    {
+        expect(round(spreadArrayLines([{ azimuth: 90 }, { azimuth: 270 }], [at(1), at(1)], [false, false], slope, 2))).toEqual([[3.5, 0], [-2.5, 0]]);
+    });
+
+    it('stands two lines that face the same way side by side', () =>
+    {
+        expect(round(spreadArrayLines([{ azimuth: 180 }, { azimuth: 175 }], [at(0), at(0)], [true, true], slope, 2)).map(([e]) => Math.sign(e))).toEqual([1, -1]);
+    });
+
+    it('leaves a line alone at its point where it was put', () =>
+    {
+        expect(round(spreadArrayLines([{ azimuth: 90 }, { azimuth: 270 }], [at(20, 5), at(0)], [false, true], slope, 2))).toEqual([[20, 5], [-3, 0]]);
     });
 });
