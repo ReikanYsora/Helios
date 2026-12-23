@@ -35,12 +35,12 @@ body:
       description: HACS > Helios shows the installed version.
       options:
         # versions:start
-        - 2026.9.6 (latest)
+        - 2026.12.0 (latest)
+        - 2026.9.6
         - 2026.9.5
         - 2026.9.4
         - 2026.9.3
         - 2026.9.2
-        - 2026.9.1
         - An older version
         - A beta / prerelease
         - I don't know
