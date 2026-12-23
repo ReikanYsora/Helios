@@ -19,8 +19,10 @@ import { fetchChangeById } from './energy-stats';
 
 //How much more a device must use to take the place of one on show.
 const CHALLENGE = 1.2;
-//The ranking moves once an hour at most: hourly statistics change no faster.
-const RANK_EVERY_MS = HOUR_MS;
+//The ranking moves once an hour at most: hourly statistics change no faster. Until there is one, whether the recorder is
+//late or the devices have used nothing, it is asked for a little more often.
+const RANK_EVERY_MS  = HOUR_MS;
+const RETRY_EVERY_MS = HOUR_MS / 12;
 
 export type AutoSlots = ReadonlyMap<number, string>;   //group -> statConsumption
 
@@ -89,12 +91,12 @@ export function refreshAutoGroups(host: AutoGroupsHost, config: HeliosConfig | u
     }
     const endMs = Math.floor(Date.now() / RANK_EVERY_MS) * RANK_EVERY_MS;
     const setup = JSON.stringify([[...monitoringGroups(config)], [...hiddenDevices(config)]]);
-    host._autoFetch.run(`${ids.join(',')}|${endMs}|${setup}`, async () =>
+    const attempt = host._autoSlots.size === 0 ? Math.floor(Date.now() / RETRY_EVERY_MS) : 0;
+    host._autoFetch.run(`${ids.join(',')}|${endMs}|${setup}|${attempt}`, async () =>
     {
         const byId = await fetchChangeById(host.hass, ids, endMs - DAY_MS, endMs, 'hour');
         if (!byId)
         {
-            host._autoFetch.reset();   //no answer is no ranking: ask again at the next refresh, not in an hour
             return;
         }
         const kwh  = new Map(ids.map((id) => [id, (byId[id] ?? []).reduce((sum, b) => sum + Math.max(0, b.kwh), 0)]));

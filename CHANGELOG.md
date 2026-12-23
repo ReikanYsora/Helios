@@ -10,8 +10,8 @@ and the project follows a date-based versioning scheme (`YEAR.MONTH.PATCH`).
 ## 2026.12.0
 
 Three months of your reports went unanswered; this release goes through them, and brings a few of the things you asked
-for. Every new option is off until you turn it on. One thing moves by itself: lines of panels entered at the same address
-now sit on their own side of the roof (#460).
+for. Every new option is off until you turn it on. One thing moves by itself: lines of panels entered at the same place, or
+within two metres of each other, now stand apart, each on its own side of the roof (#460).
 
 ### New
 
@@ -44,7 +44,7 @@ editor, under the entities and the groups.
 
 - **A small 3D model of your house** in place of the building from the map. Written by @blacksheepinc (#472); see
   [the guide](docs/CONFIGURATION.md#your-own-house-in-3d).
-- **Each line of panels on its side of the roof** (#460): east and west lines entered at the same address were drawn one
+- **Each line of panels on its side of the roof** (#460): east and west lines entered at the same place were drawn one
   over the other.
 
 ### Fixed: the curves
