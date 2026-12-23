@@ -570,9 +570,17 @@ export class SceneRenderer
         return { palette, hidden: this._groundStyleCur.hidden };
     }
 
-    //Repaint the ground canvas from its cached vector features at the current style + grade + altitude.
+    //Repaint the ground canvas from its cached vector features at the current style + grade + altitude. Every caller
+    //schedules a redraw. On the projected path that redraw is the paint: the plan view below, put on a canvas that
+    //carries no transform, laid the streets flat and north up under the tilted buildings, and stayed there whenever the
+    //sun had moved too little to change the pose (#455).
     private _repaintGroundFromCache(): void
     {
+        if (this._groundMode === 'projected')
+        {
+            this._projectedPose = '';
+            return;
+        }
         const style = this._gradedGroundStyle();
         if (this._groundRepaint && style)
         {

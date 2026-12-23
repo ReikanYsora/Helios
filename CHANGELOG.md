@@ -43,6 +43,8 @@ for. Nothing changes on a card you have already set up: every new option is off 
 
 ### Fixed: the scene and the clock
 
+- The streets no longer turn round under the buildings while you move along the timeline (#455). It happened on devices
+  that draw the map the compatible way, whenever the sun had hardly moved between two steps.
 - Buildings with a courtyard keep it (#446).
 - Times and days follow the server's time zone when that is what your profile asks for (#447).
 - The sun is where it really is. The formula left it up to one degree too low in spring and autumn, which tilted the arc and
