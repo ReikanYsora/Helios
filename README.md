@@ -64,8 +64,8 @@ home and your consumption; the production layers simply do not appear.
 ## What you get
 
 * **The sun's real arc** over your own address, with the live sun disc, the
-  incidence ray and the irradiance reading (or the sun's azimuth and elevation,
-  if you prefer), sunrise and sunset placed where the arc meets your horizon.
+  incidence ray and the irradiance reading (or the sun's azimuth and elevation, or
+  what your solar forecast expects, if you prefer), sunrise and sunset placed where the arc meets your horizon.
 * **Your real horizon**, worked out from the terrain around your home, so the sun
   dims the moment it drops behind a hill and not only at the flat horizon, with
   the skyline drawn as a discreet ridge around the scene.
@@ -89,11 +89,14 @@ home and your consumption; the production layers simply do not appear.
   path around the house, so where a point sits on it *is* the hour.
 * **Your devices, grouped**, up to four groups with their own name, colour and
   icon, each with a chip and a curve of its own.
+* **Your own buildings**, the garage and the garden house included: tap them in the
+  editor's preview to say which ones are your home.
 * **Cast shadows** from the buildings around you, projected from real
   footprints, fading as the sun nears the horizon.
 * **Built for a wall**, an optional mode that fades the controls away after a
   few seconds and leaves only the scene, with a locked viewing angle you can
-  set once and get identically on every device.
+  set once and get identically on every device, and a scene that can stay in full daylight
+  all night.
 
 Every option is in the visual editor, and the full reference is in the
 [documentation](https://helios-ha.org/help/).
@@ -155,7 +158,7 @@ sun.
 ---
 
 <details>
-<summary><b>Screenshots</b>, updated every release</summary>
+<summary><b>Screenshots</b></summary>
 
 <br>
 

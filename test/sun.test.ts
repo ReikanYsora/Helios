@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { getSunPosition, computeIrradianceWm2, computePvPercent } from '../src/core/time/sun';
 
-//Parity anchors: getSunPosition (declination + equation-of-time model) and the Haurwitz x Kasten-Czeplak irradiance
+//Parity anchors: getSunPosition (almanac formulas, held to astral in sun-position.test.ts) and the Haurwitz x Kasten-Czeplak irradiance
 //are duplicated byte-for-byte in the Python integration. These invariants pin the shared physics so a refactor on
 //either side that drifts is caught here.
 

@@ -5,6 +5,13 @@ Helios-Forecast integration (Python) cannot share code, so they duplicate it;
 this document is the contract that keeps the two implementations identical, and
 the golden vectors are what prove it.
 
+> **Since 2026.12.0 the forecast no longer takes its light from the same models as the scene.** Replayed on the
+> installations of the public benchmark, the mean of four global models beats the regional pair for production, so the
+> integration reads `shortwave` and `diffuse` from them (section 1). The scene keeps the regional pair: it shows the
+> sky over the home, rain and weather code included. The sun's position stays one formula on both sides. The integration
+> also carries what a low sun loses on a typical roof, and its own snow model; neither concerns the card, which has no
+> production model.
+
 ## Goal
 
 What the card *shows* (the Weather effects: sun, cloud, rain, snow) must be
@@ -18,7 +25,7 @@ physics, the cloud metric, the model selection, or the interpolation.
 - **A. Model selection: multi-model median**, via `pickModelsForLocation`
   (regional high-res model + ECMWF global, median fused per hour; `best_match`
   only at "standard" precision). The integration drops `best_match` for the
-  forecast values and adopts this exact picker. (This reverses the earlier
+  forecast values and adopts this exact picker, except for the light (above). (This reverses the earlier
   best_match move: we trade agreement with the Open-Meteo app for the better
   measured accuracy of the regional-median.)
 - **B. Cloud cover: weighted layers.**
@@ -39,16 +46,20 @@ physics, the cloud metric, the model selection, or the interpolation.
 - Endpoint `https://api.open-meteo.com/v1/forecast`, `timezone=UTC`, no unit
   params (defaults: W/m2, degC, snow depth in metres), coordinates rounded to the
   cache-key precision before building the URL. `elevation=` (the home's altitude)
-  is sent for sharper boundary conditions; both sides send the identical value.
-- `models=` from `pickModelsForLocation(lat, lon, precision)`. Per-hour fusion is
+  is sent by the card for sharper boundary conditions; the integration leaves it to the
+  service's own terrain model.
+- `models=` from `pickModelsForLocation(lat, lon, precision)`, for everything the card draws and for all the
+  integration reads but the light. The integration's light is a request of its own over `ecmwf_ifs025`,
+  `icon_seamless`, `gem_seamless` and `ukmo_seamless`: per-hour **mean** of the models that give both figures,
+  and direct is what is left of the total once the diffuse is taken out. Per-hour fusion is
   the **median** of the finite model values (median of one = the value). The one
   exception is the categorical `weather_code`: a median of WMO codes is
   meaningless, so it takes the first reporting model's code.
 - Hourly variables the **card** fetches: `shortwave_radiation_instant`,
   `cloud_cover_low`, `cloud_cover_mid`, `cloud_cover_high`, `precipitation`,
   `snowfall`, `weather_code`, `temperature_2m`, `relative_humidity_2m`. The
-  **integration** additionally fetches `direct_radiation` / `diffuse_radiation`
-  (and `wind_speed_10m`, `snow_depth`) for its tilted production model; the card
+  **integration** fetches `diffuse_radiation_instant` with its light, and
+  `wind_speed_10m`, `snow_depth`, `snowfall` with the rest, for its tilted production model; the card
   does not, since it shows GHI irradiance only and reads production from the
   forecast (see the Correction below).
 - Missing-value fill: cloud -> 0, shortwave (and the integration's direct /
@@ -65,8 +76,10 @@ with each layer clamped to `[0, 100]` before weighting.
 
 ### 3. Sun position
 
-Already unified and parity-tested. Simplified declination + equation-of-time
-model, hour angle normalised to `[-180, 180]`. Altitude and azimuth in degrees,
+One set of formulas on both sides, the US Naval Observatory's low-precision almanac (mean longitude,
+mean anomaly, true longitude, obliquity), hour angle normalised to `[-180, 180]`. Both are held to the
+positions given by astral, Home Assistant's own library, within 0.05 degrees. The sine of the day of the year they
+replace left the sun up to one degree too low around the equinoxes. Altitude and azimuth in degrees,
 azimuth clockwise from north. (card `core/time/sun.ts::getSunPosition`,
 integration `solar/geometry.py::sun_position`.)
 
@@ -105,7 +118,10 @@ Per co-oriented panel group, then summed with per-array inverter caps.
 - Thermal derate (when air temp finite): NOCT cell model
   `Tcell = Tair + (44-20)/800*poa - 1.5*wind`, derate
   `max(0.6, 1 + (-0.0035)*(Tcell-25))`.
-- Snow derate: depth `< 0.01 m` -> 1; else melt ramp over `0..4 degC`, floor 0.1.
+- Low sun: `1 - 0.75 * exp(-alt / 13)`, what horizon, haze and a barely loaded inverter take on a typical
+  installation (measured on the benchmark).
+- Snow: a cover of its own per array, laid by the snowfall, sliding with the tilt in mild or sunny hours and
+  melting with the degree-hours above freezing, floor 0.1 (`solar/snow.py`).
 - Horizontal panel (`tilt<=0`, no tracker): POA = GHI (shaded flat keeps ~25%).
 - Watts: `pct * kWp * 10 * snow`, clipped at the array cap, summed, then the
   entry inverter cap.
@@ -134,7 +150,7 @@ that interpolated sample.
 ## Status (implemented)
 
 Integration:
-- [x] Forecast values now use `pick_models_for_location` (regional + global,
+- [x] Forecast values, the light excepted since 2026.12.0, use `pick_models_for_location` (regional + global,
       median) instead of `best_match`; fetch the three cloud layers and fuse the
       weighted `cloud_effective`; irradiance variables switched to their `_instant`
       form. (`openmeteo.py`.)
