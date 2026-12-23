@@ -92,6 +92,38 @@ The visual editor exposes every option below. Direct YAML editing also works.
 | `shadows-enabled` | boolean | `true` | Master toggle for the cast ground shadows (projected from the building footprints). |
 | `shadow-opacity` | 0-1 | `0.32` | Opacity of the cast shadows. |
 
+## Your own house in 3D
+
+Contributed by [@blacksheepinc](https://github.com/ReikanYsora/Helios/pull/472). Give Helios a small OBJ model and it
+stands where your home's building would, lit by the same sun and in the same colour. Put the file in the `www` folder of
+your Home Assistant configuration, then:
+
+```yaml
+type: custom:helios-card
+house-model-url: /local/house.obj
+house-model-size-m: 12
+```
+
+There is a sample to start from: [examples/low-poly-house.obj](../examples/low-poly-house.obj).
+
+| Key | Default | Description |
+|---|---|---|
+| `house-model-url` | none | Address of the OBJ file, `/local/...` for one in `www`. Empty = the building from the map. |
+| `house-model-size-m` | `12` | Longest side of the house on the ground, in metres. The proportions of the model are kept. 0.1 to 100. |
+| `house-model-scale` | `1` | Extra multiplier on that size, 0.01 to 10 (YAML only). |
+| `house-model-rotation-deg` | `0` | Clockwise rotation, in degrees. |
+| `house-model-up-axis` | `y` | `y` (X east, Y up, Z south) or `z` (X east, Y north, Z up), as your software exported it. |
+| `house-model-offset-east-m` | `0` | Shift east of the home's position, -100 to 100 metres. |
+| `house-model-offset-north-m` | `0` | Shift north, -100 to 100 metres. |
+
+- Export a **closed, low-poly mesh** with its faces turned outward. 100 to 500 triangles is plenty; past 2,000 triangles,
+  10,000 points or 2 MiB the file is refused.
+- Materials and textures are ignored: the house takes the colour of the selected chip, like the building it replaces.
+- It replaces **every** building of the home, so put the garage in the model if you have one.
+- Its shadow is the shadow of its outline at full height, not of its exact shape. Models that cross themselves, or cross a
+  neighbour, can show faces in the wrong order.
+- While the file loads, or if it cannot be read, the building from the map stays, and the browser console says why.
+
 ## Data display
 
 | Key | Type | Default | Description |

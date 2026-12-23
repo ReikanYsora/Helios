@@ -872,6 +872,33 @@ export class HeliosCardEditor extends LitElement
                 <div class="field-help">${help}</div>`;
     }
 
+
+    //The user's own house: an OBJ file standing where the home's building would (#472). Its settings appear with the file.
+    private _renderHouseModel(t: Translations): TemplateResult
+    {
+        const raw = this._cfg['house-model-url'];
+        const url = typeof raw === 'string' ? raw : '';
+        return html`
+            <label class="field field-block">
+                <span class="label">${t.editor.houseModel}</span>
+                <input class="group-name-input" type="text" placeholder="/local/house.obj"
+                    .value=${url} @change=${this._onHouseModelUrlChange} />
+            </label>
+            <div class="field-help">${t.editor.houseModelHint}</div>
+            ${url.trim() ? html`
+                ${this._renderSlider('house-model-size-m', t.editor.houseModelSize, 1, 60, 0.5, 12, ' m')}
+                ${this._renderSlider('house-model-rotation-deg', t.editor.houseModelRotation, 0, 359, 1, 0, '°')}
+                ${this._renderSelect('house-model-up-axis', t.editor.houseModelUpAxis, [{ value: 'y', label: 'Y' }, { value: 'z', label: 'Z' }], 'y', '')}
+                ${this._renderSlider('house-model-offset-east-m', t.editor.houseModelEast, -50, 50, 0.5, 0, ' m')}
+                ${this._renderSlider('house-model-offset-north-m', t.editor.houseModelNorth, -50, 50, 0.5, 0, ' m')}` : nothing}`;
+    }
+
+    private _onHouseModelUrlChange = (e: Event): void =>
+    {
+        const value = (e.currentTarget as HTMLInputElement).value.trim();
+        this._update('house-model-url', value || undefined);
+    };
+
     //One range-slider field (label + range input + live value). Same markup for every numeric config key; the hint
     //stays at the call site since some are per-field and some are shared. `suffix` is appended to the live value.
     //`disabled` greys the whole row and blocks input (used to keep a dependent slider visible but inert).
@@ -1647,7 +1674,7 @@ export class HeliosCardEditor extends LitElement
                 ${this._renderSlider('building-opacity', t.editor.buildingOpacity, 0, 1, 0.05, DEFAULT_BUILDING_OPACITY)}
                 <div class="hint">${t.editor.buildingsHint}</div>
                 ${this._renderColorPicker('building-color', t.editor.buildingColor, t.editor.buildingColorHelp, 'grey')}
-
+                ${this._renderHouseModel(t)}
                 </details>
 
                 <details class="advanced-section" data-section="moon" ?open=${this._openSection === 'moon'} @toggle=${this._onSectionToggleEvt}>

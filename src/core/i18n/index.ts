@@ -195,6 +195,13 @@ export interface Translations
         autoGroups:                  string;
         autoGroupsHint:              string;
         groupMinPower:               string;
+        houseModel:                  string;
+        houseModelHint:              string;
+        houseModelSize:              string;
+        houseModelRotation:          string;
+        houseModelUpAxis:            string;
+        houseModelEast:              string;
+        houseModelNorth:             string;
         groupsConfigTitle:           string;
         optionalSensors:             string;
         //Global display radius slider (0-250 m).
