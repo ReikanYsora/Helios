@@ -31,6 +31,7 @@ editor, under the entities and the groups.
 
 - **Your own chips**, from any entity: a water tank, the car, an outdoor sensor. Up to six, along the bottom.
 - **Their size** (#465), from 70 to 200 %, the spacing with them, and **with or without border and shadow**.
+  On a phone or a narrow card, large sizes can overlap: start small.
 - **Their place**: mirror them around the home, or move one by a few pixels.
 - **Self-sufficiency**, as a chip: the share of the day your home did not buy.
 - **The cost of the day** on the cost chip, instead of the cost per hour. The two were easy to take for one another:

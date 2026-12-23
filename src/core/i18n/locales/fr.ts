@@ -190,7 +190,7 @@ export const fr: Translations = {
     customChipName: "Nom (facultatif)",
     dcCoupled: "Le solaire passe par la batterie",
     dcCoupledHint: "Pour les systèmes couplés en courant continu : les panneaux alimentent la batterie, qui alimente la maison. Seul le dessin change.",
-    autoGroups: "Remplir seuls les groupes libres",
+    autoGroups: "Remplir automatiquement les groupes libres",
     autoGroupsHint: "Les appareils qui ont consommé le plus d'énergie depuis un jour prennent les groupes que vous n'avez pas attribués.",
     groupMinPower: "Masquer un groupe sous",
     houseModel: "Votre maison en 3D (fichier OBJ)",

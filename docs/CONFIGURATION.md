@@ -176,7 +176,8 @@ Readings are normalised from the unit the entity declares, so a `°F` or `K` pro
 | `battery-chip-mode` | `power` \| `soc` \| `both` | `power` | What the battery chip reads out: live power, state of charge (%), or the two side by side in a wider chip. |
 | `cost-chip-mode` | `rate` \| `day` | `rate` | What the cost chip reads out: the money flowing **per hour** right now, or what the day has cost since midnight. On the timeline, the day under the cursor. |
 | `show-self-sufficiency` | boolean | `false` | Show the share of today's consumption your home did not buy from the grid. Counted like the gauge of the Energy dashboard. |
-| `chip-size` | 70-200 % | `100` | Size of the chips, and of the room between them. |
+| `chip-self-sufficiency-color`, `chip-self-sufficiency-icon` | color, icon | `light-green`, `mdi:leaf` | Colour and icon of that chip. |
+| `chip-size` | 70-200 % | `100` | Size of the chips, and of the room between them. On a phone or a narrow card, large sizes can overlap. |
 | `chip-border`, `chip-shadow` | boolean | `true` | Border and shadow of every chip. The selected chip keeps its halo. |
 | `chip-layout` | `default` \| `mirror-vertical` \| `mirror-horizontal` \| `mirror-both` | `default` | Mirrors the chips around the home, to suit the side you look at it from. |
 | `chip-offsets` | map | none | Moves one chip, in pixels: `production`, `grid`, `battery`, `group-1` to `group-4`, each to `[right, down]`. |
