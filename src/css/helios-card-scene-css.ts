@@ -194,6 +194,16 @@ export const heliosCardStyles = css`
         width: auto;
         min-width: 106px;
     }
+    /*  A state in words can be a sentence. */
+    .helios-corner-chip.is-wide
+    {
+        max-width: 200px;
+    }
+    .helios-corner-chip.is-wide span
+    {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
     /*  chip-border: false. The padding-box clip goes with the border, or the pill would shrink by its width. */
     ha-card.chips-borderless :is(.pv-pct-label, .battery-pct-label, .grid-label, .group-label, .solar-pct-label, .home-pill, .helios-corner-chip)
     {

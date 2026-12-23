@@ -1320,10 +1320,9 @@ export class HeliosCard extends LitElement
     //Assistant's own dialog, which is where that entity's history is.
     private _readoutChip(o: { text: string; icon: string; color: string; name: string; entity?: string; label?: boolean }): TemplateResult
     {
-        const wide = o.label && o.name !== '';
         return html`
             <div
-                class="helios-corner-chip ${wide ? 'is-wide' : ''} ${this._dayCurveOpen ? 'is-slot-hidden' : ''}"
+                class="helios-corner-chip is-wide ${this._dayCurveOpen ? 'is-slot-hidden' : ''}"
                 style=${`--chip-color:${o.color}`}
                 title=${o.name || nothing}
                 role=${o.entity ? 'button' : nothing}
@@ -1332,7 +1331,7 @@ export class HeliosCard extends LitElement
                 @click=${o.entity ? this._onCustomChipClick : undefined}
             >
                 ${o.icon ? html`<ha-icon icon=${o.icon}></ha-icon>` : nothing}
-                <span>${wide ? `${o.name} ${o.text}` : o.text}</span>
+                <span>${o.label ? `${o.name} ${o.text}` : o.text}</span>
             </div>`;
     }
 
