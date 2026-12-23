@@ -28,7 +28,7 @@ for. Nothing changes on a card you have already set up: every new option is off 
 - The day's curve no longer dives to the ground at now (#457). The last minutes, not recorded yet, were read as minutes
   without production. The totals of the running period no longer count them either, which may explain a home load that
   differed from the Energy dashboard until the next hour (#464).
-- The D - D+2 view is no longer empty two days out of three: the solar forecast is drawn there (#474, by @SchmidSP).
+- The D - D+2 view is no longer empty two days out of three: the solar forecast is drawn there (#474, fixed in #477 by @SchmidSP).
 - Yesterday shows its forecast when it is the first view opened (#448).
 
 ### Fixed: the values
