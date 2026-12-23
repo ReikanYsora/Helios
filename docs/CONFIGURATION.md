@@ -173,7 +173,17 @@ Readings are normalised from the unit the entity declares, so a `°F` or `K` pro
 | Key | Type | Default | Description |
 |---|---|---|---|
 | `sun-chip-mode` | `irradiance` \| `position` \| `forecast` | `irradiance` | What the sun chip reads out: solar irradiance, the sun's position (azimuth + elevation), or the production your solar forecast expects at that moment. The chip hides when there is no forecast to read. |
-| `battery-chip-mode` | `power` \| `soc` | `power` | What the battery chip reads out: live power, or state of charge (%). |
+| `battery-chip-mode` | `power` \| `soc` \| `both` | `power` | What the battery chip reads out: live power, state of charge (%), or the two side by side in a wider chip. |
+| `cost-chip-mode` | `rate` \| `day` | `rate` | What the cost chip reads out: the money flowing **per hour** right now, or what the day has cost since midnight. On the timeline, the day under the cursor. |
+| `show-self-sufficiency` | boolean | `false` | Show the share of today's consumption your home did not buy from the grid. Counted like the gauge of the Energy dashboard. |
+| `chip-size` | 70-200 % | `100` | Size of the chips, and of the room between them. |
+| `chip-border`, `chip-shadow` | boolean | `true` | Border and shadow of every chip. The selected chip keeps its halo. |
+| `chip-layout` | `default` \| `mirror-vertical` \| `mirror-horizontal` \| `mirror-both` | `default` | Mirrors the chips around the home, to suit the side you look at it from. |
+| `chip-offsets` | map | none | Moves one chip, in pixels: `production`, `grid`, `battery`, `group-1` to `group-4`, each to `[right, down]`. |
+| `custom-chips` | list | none | Your own chips, six at most. See below. |
+| `solar-through-battery` | boolean | `false` | For DC-coupled systems: production is drawn into the battery, and the battery feeds the home. Only the drawing changes, not the numbers. |
+| `auto-groups` | boolean | `false` | Fills the groups you have not assigned with the devices that used the most energy over the last day. |
+| `group-min-power` | W | `0` | Hides a group chip while it draws less than this. |
 | `chip-irradiance-visible` | boolean | `true` | Show / hide the irradiance (sun) chip. |
 | `chip-production-visible` | boolean | `true` | Show / hide the production chip. |
 | `chip-grid-visible` | boolean | `true` | Show / hide the grid chip. |
@@ -181,6 +191,22 @@ Readings are normalised from the unit the entity declares, so a `°F` or `K` pro
 | `chip-home-visible` | boolean | `true` | Show / hide the home pill. |
 
 Each chip's colour and icon are configurable through a pair of keys, `chip-<slot>-color` and `chip-<slot>-icon` (both default to the theme colour and a sensible MDI icon). These are all exposed in the editor's chip section, so you rarely write them by hand.
+
+### Your own chips
+
+```yaml
+custom-chips:
+  - entity: sensor.water_tank_level
+    name: Tank          # optional, written in the chip
+    icon: mdi:water     # optional, the entity's own icon otherwise
+    color: blue         # optional
+  - entity: sensor.car_battery
+```
+
+They sit at the bottom, with the temperature and the humidity, and say what Home Assistant says of the entity. Tap one to
+open it. While you move along the timeline they show the value of that moment, from the statistics of the entity; one that
+keeps no statistics shows a dash. They are readings only: production, grid and battery always come from the Energy
+dashboard.
 
 ## Map theming
 

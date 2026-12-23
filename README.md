@@ -84,13 +84,18 @@ home and your consumption; the production layers simply do not appear.
   forecast.
 * **What it costs**, a cost chip that reads out your energy spend right now in
   your own currency (a negative rate means you're earning), with its own curve
-  to scrub across the day. Shown only when your Energy dashboard tracks a price.
+  to scrub across the day, or what the day has cost so far. Shown only when your
+  Energy dashboard tracks a price.
 * **The day's curve**, your production or consumption standing on the sun's own
   path around the house, so where a point sits on it *is* the hour.
 * **Your devices, grouped**, up to four groups with their own name, colour and
-  icon, each with a chip and a curve of its own.
+  icon, each with a chip and a curve of its own. They can fill themselves with the
+  devices that use the most.
+* **Your own chips**, from any entity: a water tank, the car, an outdoor sensor.
+  And every chip takes the size and the place you give it.
 * **Your own buildings**, the garage and the garden house included: tap them in the
-  editor's preview to say which ones are your home.
+  editor's preview to say which ones are your home. Or bring a small 3D model of
+  your house.
 * **Cast shadows** from the buildings around you, projected from real
   footprints, fading as the sun nears the horizon.
 * **Built for a wall**, an optional mode that fades the controls away after a

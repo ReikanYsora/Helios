@@ -23,6 +23,28 @@ for. Nothing changes on a card you have already set up: every new option is off 
 - **Name, icon and colour of a group where you sort its devices** (#470). They were in the editor all along, but in
   another section, where nobody looked.
 
+### New: the chips are yours
+
+What was promised in [Your Own Rules](https://github.com/ReikanYsora/Helios/issues/391) (#391). All of it is in the
+editor, under the entities and the groups.
+
+- **Your own chips**, from any entity: a water tank, the car, an outdoor sensor. Up to six, along the bottom.
+- **Their size** (#465), from 70 to 200 %, the spacing with them, and **with or without border and shadow**.
+- **Their place**: mirror them around the home, or move one by a few pixels.
+- **Self-sufficiency**, as a chip: the share of the day your home did not buy.
+- **The cost of the day** on the cost chip, instead of the cost per hour. The two were easy to take for one another: a
+  figure like 0.06 € was an hour, not a month (#458).
+- **Power and charge together** on the battery chip.
+- **Groups that fill themselves** with the devices that use the most, and a power under which a group steps aside.
+- **DC-coupled systems** (#471): production goes into the battery, and the battery feeds the home.
+
+### New: your own house
+
+- **A small 3D model of your house** in place of the building from the map. Written by @blacksheepinc (#472); see
+  [the guide](docs/CONFIGURATION.md#your-own-house-in-3d).
+- **Each line of panels on its side of the roof** (#460): east and west lines entered at the same address were drawn one
+  over the other.
+
 ### Fixed: the curves
 
 - The day's curve no longer dives to the ground at now (#457). The last minutes, not recorded yet, were read as minutes
