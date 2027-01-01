@@ -89,6 +89,8 @@ export interface HeliosConfig
     //Live irradiance sensor (W/m²) at the home, preferred over the model for the live + past window (the forecast
     //keeps the model).
     'solar-irradiance-entity'?: unknown;
+    //Which of the Energy dashboard's grid sources is a generator, by its energy meter (`stat_energy_from`). Absent = none.
+    'generator-source'?:        unknown;
     //HA ui_color token for the base tint of surrounding buildings. Default 'grey'.
     'building-color'?:          unknown;
     //"No UI" idle delay in seconds (0..10) before the timeline + controls fade in No UI mode. Default 5. Only
@@ -100,6 +102,7 @@ export interface HeliosConfig
     'chip-production-visible'?: unknown;
     'chip-grid-visible'?:       unknown;
     'chip-battery-visible'?:    unknown;
+    'chip-generator-visible'?:  unknown;
     'chip-home-visible'?:       unknown;
     //Per-group chip visibility override (group number -> true = hidden). A group chip shows when it has visible
     //devices AND is not hidden here. Absent = every group visible.
@@ -112,6 +115,7 @@ export interface HeliosConfig
     'chip-grid-export-color'?:       unknown;
     'chip-battery-charge-color'?:    unknown;
     'chip-battery-discharge-color'?: unknown;
+    'chip-generator-color'?:         unknown;
     'chip-temperature-color'?:       unknown;
     'chip-humidity-color'?:          unknown;
     //Home (consumption) chip colour; also the home pill's resting colour. Default 'primary'. The home building
@@ -125,6 +129,7 @@ export interface HeliosConfig
     'chip-grid-export-icon'?:          unknown;
     'chip-battery-charge-icon'?:       unknown;
     'chip-battery-discharge-icon'?:    unknown;
+    'chip-generator-icon'?:            unknown;
     'chip-home-icon'?:                unknown;
     'chip-temperature-icon'?:         unknown;
     'chip-humidity-icon'?:            unknown;
@@ -670,4 +675,12 @@ export function buildingRealSize(config: HeliosConfig | undefined): boolean
 export function buildingFixedHeightM(config: HeliosConfig | undefined): number
 {
     return resolveClampedInt(config, 'building-height', FIXED_BUILDING_HEIGHT_M, MIN_BUILDING_HEIGHT_M, MAX_BUILDING_HEIGHT_M);
+}
+
+
+//Energy meter of the grid source the user says is a generator, '' when none.
+export function generatorSource(config: HeliosConfig | undefined): string
+{
+    const v = config?.['generator-source'];
+    return typeof v === 'string' ? v.trim() : '';
 }

@@ -52,6 +52,7 @@ The card is TypeScript-first and fully self-contained, a single `helios.js` bund
 | `src/data/sources/energy-prefs.ts` | HA Energy dashboard subscription + slot resolution (PV / grid / battery / forecast) |
 | `src/data/sources/energy-stats.ts` | Recorder `change`-metric helpers (buckets to watts) |
 | `src/data/sources/pv.ts` `battery.ts` `grid.ts` | Per-source live + history (power, SoC, import / export) |
+| `src/data/sources/generator.ts`  | The grid source named a generator: its split from the grid family, live + history |
 | `src/data/sources/irradiance.ts` | Optional irradiance-sensor override into the engine |
 | `src/data/sources/weather-override.ts` | Optional local-sensor overrides for the weather variables (temperature, humidity, cloud, ...) |
 | `src/data/sources/cost.ts`      | Cost / compensation resolution: live rate + any-tariff cost statistics for the cost chip |

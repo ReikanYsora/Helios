@@ -166,6 +166,11 @@ export const ro: Translations = {
     chipIrradiance: "Afisare iradianta",
     chipProduction: "Afisare productie",
     chipGrid: "Afisare retea",
+    chipGenerator: "Afisare generator",
+    generatorSource: "Generator",
+    generatorSourceHint:
+      "Home Assistant nu are o sursa pentru generatoare, asa ca generatorul se adauga in panoul Energie ca sursa de retea. Alege-o aici: primeste propriul cip si nu mai este socotita la retea.",
+    generatorNone: "Niciunul",
     chipBattery: "Afisare baterie",
     chipHome: "Afisare consum casa",
     chipSize: "Dimensiunea cipurilor",
@@ -217,6 +222,9 @@ export const ro: Translations = {
     liveGridOk: "Retea: senzor de putere live detectat.",
     liveGridMissing:
       "Retea: niciun senzor de putere live, cipurile de import/export raman ascunse. Adauga unul in Setari > Tablouri de bord > Energie > Retea.",
+    liveGeneratorOk: "Generator: senzor de putere live detectat.",
+    liveGeneratorMissing:
+      "Generator: niciun senzor de putere live, cipul lui si cel al casei raman ascunse. Adauga unul la acea sursa in Setari > Tablouri de bord > Energie.",
     liveGridMiswired:
       "Retea: senzorul de putere live contrazice contoarele tale (pare sa masoare o singura directie). Cipurile raman ascunse; configureaza un senzor cu semn sau modul Doi senzori.",
     liveGridAbsent:

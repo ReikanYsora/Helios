@@ -19,6 +19,7 @@ import {
     targetLabel,
     solarSourceName,
     gridImportName,
+    generatorName,
     gridExportName,
     batteryChargeName,
     batteryDischargeName,
@@ -76,17 +77,19 @@ export function renderTimelineHoverTooltip(host: ChartHost): TemplateResult | ty
     const gridImpW = store ? (valueAt(store.gridImport, store, atMs) ?? NaN) : NaN;
     const gridExpW = store ? (valueAt(store.gridExport, store, atMs) ?? NaN) : NaN;
     const battW    = store ? (valueAt(store.battery,    store, atMs) ?? NaN) : NaN;
-    //Home consumption (load) at the hovered instant: production + import - export - net battery (charge+), clamped at
+    const genW     = store ? (valueAt(store.generator,  store, atMs) ?? NaN) : NaN;
+    //Home consumption (load) at the hovered instant: production + generator + import - export - net battery (charge+), clamped at
     //0. Same formula as the consumption chart series. Hidden when no flow has any reading.
     const prodW          = store ? (valueAt(store.production, store, atMs) ?? NaN) : NaN;
     //Forecast at the cursor from the SAME series the dashed ghost curve draws (store.forecast), so the irradiance
     //view's tooltip row matches its curve + hover dot for the whole day (pvValueAtTime returns recorded production in
     //the past, which is a different number than the forecast reference the ghost curve shows).
     const forecastW      = store ? (valueAt(store.forecast, store, atMs) ?? NaN) : NaN;
-    const hasConsumption = isFinite(prodW) || isFinite(gridImpW) || isFinite(gridExpW) || isFinite(battW);
+    const hasConsumption = isFinite(prodW) || isFinite(gridImpW) || isFinite(gridExpW) || isFinite(battW) || isFinite(genW);
     const consumptionW   = consumptionLoad(
         isFinite(prodW) ? prodW : 0, isFinite(gridImpW) ? gridImpW : 0,
-        isFinite(gridExpW) ? gridExpW : 0, isFinite(battW) ? battW : 0);
+        isFinite(gridExpW) ? gridExpW : 0, isFinite(battW) ? battW : 0,
+        isFinite(genW) ? genW : 0);
     const battSocV = host._batterySocHistory
         ? interpAt(host._batterySocHistory.times, host._batterySocHistory.values, atMs)
         : NaN;
@@ -325,6 +328,13 @@ export function renderTimelineHoverTooltip(host: ChartHost): TemplateResult | ty
                         <ha-icon class="tb-hover-tooltip-icon" style="color:${chipSlotColor(el, host.config, 'home')}" icon=${chipSlotIcon(host.config, 'home', 'mdi:home-lightning-bolt')}></ha-icon>
                         <span class="tb-hover-tooltip-name">${tgtName}</span>
                         <span class="tb-hover-tooltip-value">${kw(consumptionW)}</span>
+                    </div>
+                ` : nothing}
+                ${target === 'generator' && isFinite(genW) ? html`
+                    <div class="tb-hover-tooltip-row">
+                        <ha-icon class="tb-hover-tooltip-icon" style="color:${chipSlotColor(el, host.config, 'generator')}" icon=${chipSlotIcon(host.config, 'generator')}></ha-icon>
+                        <span class="tb-hover-tooltip-name">${generatorName(host) || tgtName}</span>
+                        <span class="tb-hover-tooltip-value">${kw(genW)}</span>
                     </div>
                 ` : nothing}
                 ${target === 'grid' ? html`

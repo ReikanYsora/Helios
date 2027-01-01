@@ -59,6 +59,7 @@ export interface UnifiedDataStore
     battery:      (number | null)[];    //W signed, history
     gridImport:   (number | null)[];    //W, average watts per bucket from the recorder change series
     gridExport:   (number | null)[];    //W, average watts per bucket from the recorder change series
+    generator:    (number | null)[];    //W, average watts per bucket from the recorder change series
 }
 
 
@@ -85,6 +86,7 @@ export interface UnifiedStoreHost
     //direction's bucket kWh -> average watts.
     readonly _gridImportChangeSeries: ChangeBucket[] | null;
     readonly _gridExportChangeSeries: ChangeBucket[] | null;
+    readonly _generatorChangeSeries:  ChangeBucket[] | null;
     //HA Energy solar forecast (energy-forecast.ts), merged across config entries and time-sorted. Empty when no
     //forecast source is configured (forecast series left all-null, no curve renders).
     readonly _haSolarForecast:        readonly SolarForecastPoint[];
@@ -406,6 +408,7 @@ function computeDataVersion(host: UnifiedStoreHost): string
         + `|pv${changeSig(host._pvChangeSeries)}`
         + `|bc${changeSig(host._batteryChargeChangeSeries)}|bd${changeSig(host._batteryDischargeChangeSeries)}`
         + `|gi${changeSig(host._gridImportChangeSeries)}|ge${changeSig(host._gridExportChangeSeries)}`
+        + `|gn${changeSig(host._generatorChangeSeries)}`
         //Length alone misses an in-place revision (same point count, updated past-hour values as the provider's
         //model refreshes), which would otherwise leave the forecast frozen at whatever landed on the last rebuild
         //(see the fetch timestamp's doc comment on UnifiedStoreHost).
@@ -439,6 +442,7 @@ export function buildUnifiedStore(host: UnifiedStoreHost): UnifiedDataStore
     const battery      = buildBattery(host, storeStartMs, nowMs, p);
     const gridImport   = buildGridChange(host._gridImportChangeSeries, storeStartMs, p.stepMs, p.bucketsTotal, nowMs);
     const gridExport   = buildGridChange(host._gridExportChangeSeries, storeStartMs, p.stepMs, p.bucketsTotal, nowMs);
+    const generator    = buildGridChange(host._generatorChangeSeries, storeStartMs, p.stepMs, p.bucketsTotal, nowMs);
     return {
         storeStartMs,
         storeEndMs,
@@ -449,7 +453,7 @@ export function buildUnifiedStore(host: UnifiedStoreHost): UnifiedDataStore
         builtAtMs:   nowMs,
         measuredEndMs: measuredEndMs([
             host._pvChangeSeries, host._gridImportChangeSeries, host._gridExportChangeSeries,
-            host._batteryChargeChangeSeries, host._batteryDischargeChangeSeries,
+            host._batteryChargeChangeSeries, host._batteryDischargeChangeSeries, host._generatorChangeSeries,
         ], nowMs),
         dataVersion: computeDataVersion(host),
         irradiance,
@@ -460,6 +464,7 @@ export function buildUnifiedStore(host: UnifiedStoreHost): UnifiedDataStore
         battery,
         gridImport,
         gridExport,
+        generator,
     };
 }
 

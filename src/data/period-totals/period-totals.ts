@@ -221,19 +221,24 @@ export function buildPeriodData(host: PeriodHost, target: ChartTarget, win?: Per
                 : [{ series: aggCharge, dir: 'charge' as LayerDir }]),
         ];
     }
+    else if (target === 'generator')
+    {
+        specs = [{ series: store.generator }];
+    }
     else
     {
-        //Consumption derived per bucket: production + import - export - net battery, clamped at 0.
+        //Consumption derived per bucket: production + generator + import - export - net battery, clamped at 0.
         const cons: (number | null)[] = new Array(store.bucketsTotal).fill(null);
         for (let i = 0; i < store.bucketsTotal; i++)
         {
             const p = store.production[i]; const gi = store.gridImport[i];
             const ge = store.gridExport[i]; const b = store.battery[i];
-            if (p === null && gi === null && ge === null && b === null)
+            const gn = store.generator[i];
+            if (p === null && gi === null && ge === null && b === null && gn === null)
             {
                 continue;
             }
-            cons[i] = consumptionLoad(p ?? 0, gi ?? 0, ge ?? 0, b ?? 0);
+            cons[i] = consumptionLoad(p ?? 0, gi ?? 0, ge ?? 0, b ?? 0, gn ?? 0);
         }
         specs = [{ series: cons }];
     }

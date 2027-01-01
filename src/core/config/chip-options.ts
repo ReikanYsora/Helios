@@ -46,8 +46,8 @@ export function chipLayoutMode(config: HeliosConfig | undefined): ChipLayoutMode
     return v === 'mirror-vertical' || v === 'mirror-horizontal' || v === 'mirror-both' ? v : 'default';
 }
 
-//The chips a position can be given to: the three fixed ones that dock on the home, and the four groups.
-export type PlacedChip = 'production' | 'grid' | 'battery' | 'group-1' | 'group-2' | 'group-3' | 'group-4';
+//The chips a position can be given to: the fixed ones that dock on the home, and the four groups.
+export type PlacedChip = 'production' | 'grid' | 'battery' | 'generator' | 'group-1' | 'group-2' | 'group-3' | 'group-4';
 //Farther than this a chip leaves any card it could be on.
 const MAX_OFFSET_PX = 600;
 

@@ -399,9 +399,9 @@ export function buildDayProfile(host: PeriodHost, target: ChartTarget, dayMs: nu
         return out;
     }
 
-    if (target === 'consumption')
+    if (target === 'consumption' || target === 'generator')
     {
-        const data = buildPeriodData(host, 'consumption', win, slots);
+        const data = buildPeriodData(host, target, win, slots);
         if (!data.layers.length)
         {
             return [];
@@ -413,7 +413,7 @@ export function buildDayProfile(host: PeriodHost, target: ChartTarget, dayMs: nu
         {
             return [];
         }
-        return [{ values, predicted: noPred(), peak, colour: { kind: 'token', token: 'home' } }];
+        return [{ values, predicted: noPred(), peak, colour: { kind: 'token', token: target === 'generator' ? 'generator' : 'home' } }];
     }
 
     if (target === 'grid')

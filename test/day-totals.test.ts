@@ -8,7 +8,7 @@ const hours = (from: number, values: number[]) => values.map((kwh, i) => ({ star
 
 const EMPTY: DayTotalsHost = {
     _costImportSeries: null, _costExportSeries: null, _pvChangeSeries: null, _gridImportChangeSeries: null,
-    _gridExportChangeSeries: null, _batteryChargeChangeSeries: null, _batteryDischargeChangeSeries: null,
+    _generatorChangeSeries: null, _gridExportChangeSeries: null, _batteryChargeChangeSeries: null, _batteryDischargeChangeSeries: null,
 };
 
 describe('the cost of the day (#458)', () =>
@@ -43,6 +43,7 @@ describe('self-sufficiency', () =>
             _batteryChargeChangeSeries: hours(0, [1]), _batteryDischargeChangeSeries: hours(0, [2]),
         };
         expect(daySelfSufficiency(host, at(1))).toBeCloseTo(0.75);   //4 kWh used, 1 bought
+        expect(daySelfSufficiency({ ...host, _generatorChangeSeries: hours(0, [4]) }, at(1))).toBeCloseTo(0.375);   //a generator counts as bought: 8 used, 5 bought
     });
 
     it('is never under zero when the grid also fills the battery, and unknown without a home to speak of', () =>

@@ -21,6 +21,12 @@ export interface EnergyDefaults
     //Grid import kWh meters (`stat_energy_from`). Drives scrub past derivation and `imported today`.
     gridStatEnergyFroms:    string[];
     gridStatEnergyTos:      string[]; //Grid export kWh meters (`stat_energy_to`).
+    //One entry per grid SOURCE: what it put in the flat lists, so one of them can be told apart as a generator
+    //(generator.ts). The generator lists stay empty until the user names it.
+    gridSources:              GridSource[];
+    generatorName:            string;
+    generatorStatRates:       string[];
+    generatorStatEnergyFroms: string[];
     //Cost tracking (all optional; empty unless the user configured cost in the Energy dashboard). Import side lives
     //on flow_from, export/compensation on flow_to. Live price = a €/kWh entity (`entity_energy_price`) or a static
     //number (`number_energy_price`); the cumulative money statistics are `stat_cost` (import) / `stat_compensation`
@@ -74,6 +80,16 @@ export interface EnergyDefaults
 }
 
 
+export interface GridSource
+{
+    name:         string;
+    froms:        string[];
+    rates:        string[];
+    prices:       string[];
+    priceNumbers: number[];
+}
+
+
 //One individual device tracked by the Energy dashboard.
 export interface DeviceConsumption
 {
@@ -92,7 +108,7 @@ export interface DeviceConsumption
 }
 
 
-//The union of every source's recorder energy meter (`change`) ids: solar, grid import/export, battery
+//The union of every source's recorder energy meter (`change`) ids: solar, grid import/export, generator, battery
 //charge/discharge. Sources fetch this union in one call so RequestCache collapses them to a single recorder
 //round-trip, then each merges its own ids.
 export function unionChangeMeters(d: EnergyDefaults): string[]
@@ -101,6 +117,7 @@ export function unionChangeMeters(d: EnergyDefaults): string[]
         ...d.solarStatEnergyFroms,
         ...d.gridStatEnergyFroms,
         ...d.gridStatEnergyTos,
+        ...d.generatorStatEnergyFroms,
         ...d.batteryStatEnergyTos,
         ...d.batteryStatEnergyFroms,
     ];
@@ -117,6 +134,10 @@ export function freshEnergyDefaults(): EnergyDefaults
         gridStatRates:          [],
         gridStatEnergyFroms:    [],
         gridStatEnergyTos:      [],
+        gridSources:              [],
+        generatorName:            '',
+        generatorStatRates:       [],
+        generatorStatEnergyFroms: [],
         gridImportPrices:       [],
         gridImportPriceNumbers: [],
         gridExportPrices:       [],
@@ -455,19 +476,22 @@ export function parseEnergyPrefs(prefs: {
         }
         else if (type === 'grid')
         {
+            const own: GridSource = { name: pickFirstString(src['name']) ?? '', froms: [], rates: [], prices: [], priceNumbers: [] };
+            out.gridSources.push(own);
             if (!out.gridName)
             {
-                out.gridName = pickFirstString(src['name']) ?? '';
+                out.gridName = own.name;
             }
             //Import + export meters come either flat on the source (the simplified/mock shape) or - in a real HA
             //dashboard - as `flow_from[]` / `flow_to[]` arrays (multi-tariff, several meters). Collect ALL of them so
             //the aggregate sums every meter, not just the first.
-            pushStrings(src['stat_energy_from'], out.gridStatEnergyFroms);
+            pushStrings(src['stat_energy_from'], own.froms);
             pushStrings(src['stat_energy_to'], out.gridStatEnergyTos);
             for (const f of asRecordArray(src['flow_from']))
             {
-                pushStrings(f['stat_energy_from'], out.gridStatEnergyFroms);
+                pushStrings(f['stat_energy_from'], own.froms);
             }
+            pushStrings(own.froms, out.gridStatEnergyFroms);
             for (const f of asRecordArray(src['flow_to']))
             {
                 pushStrings(f['stat_energy_to'], out.gridStatEnergyTos);
@@ -491,10 +515,12 @@ export function parseEnergyPrefs(prefs: {
                 //the cost-statistic path on a genuine multiple, so a repeat here must not count as one.
                 if (p)
                 {
+                    pushStrings(p, own.prices);
                     pushStrings(p, out.gridImportPrices);
                 }
                 if (Number.isFinite(n))
                 {
+                    own.priceNumbers.push(n);
                     out.gridImportPriceNumbers.push(n);
                 }
                 const explicit = pickFirstString(f['stat_cost']);
@@ -535,6 +561,7 @@ export function parseEnergyPrefs(prefs: {
             }
             for (const slot of collectRateSlots(src, 'grid'))
             {
+                own.rates.push(slot.entity);
                 out.gridStatRates.push(slot.entity);
                 if (slot.inverted)
                 {

@@ -165,6 +165,11 @@ export const fr: Translations = {
     chipIrradiance: "Affichage de l'irradiance",
     chipProduction: "Affichage de la production",
     chipGrid: "Affichage du réseau",
+    chipGenerator: "Affichage du groupe électrogène",
+    generatorSource: "Groupe électrogène",
+    generatorSourceHint:
+      "Home Assistant n'a pas de source pour un groupe électrogène : on l'ajoute au tableau Énergie comme une source réseau. Choisissez-la ici : elle reçoit sa propre puce et quitte les chiffres du réseau.",
+    generatorNone: "Aucun",
     chipBattery: "Affichage de la batterie",
     chipHome: "Affichage de la consommation",
     chipSize: "Taille des puces",
@@ -216,6 +221,9 @@ export const fr: Translations = {
     liveGridOk: "Réseau : capteur de puissance live détecté.",
     liveGridMissing:
       "Réseau : pas de capteur de puissance live, les chips import/export restent masqués. Ajoutez-le dans Paramètres > Tableaux de bord > Énergie > Réseau.",
+    liveGeneratorOk: "Groupe électrogène : capteur de puissance live détecté.",
+    liveGeneratorMissing:
+      "Groupe électrogène : aucun capteur de puissance live, sa puce et celle de la maison restent masquées. Ajoutez-en un à cette source dans Paramètres > Tableaux de bord > Énergie.",
     liveGridMiswired:
       "Réseau : le capteur live contredit vos compteurs (il semble ne mesurer qu'un seul sens). Les chips restent masqués - configurez un capteur signé ou le mode Deux capteurs.",
     liveGridAbsent:

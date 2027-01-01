@@ -166,6 +166,11 @@ export const isLocale: Translations = {
     chipIrradiance: "Birting sólgeislunar",
     chipProduction: "Birting framleiðslu",
     chipGrid: "Birting raforkukerfis",
+    chipGenerator: "Birting rafstöðvar",
+    generatorSource: "Rafstöð",
+    generatorSourceHint:
+      "Home Assistant hefur enga uppsprettu fyrir rafstöð, svo henni er bætt við orkuborðið sem raforkukerfi. Veldu hana hér: hún fær sinn eigin reit og telst ekki lengur með raforkukerfinu.",
+    generatorNone: "Engin",
     chipBattery: "Birting rafhlöðu",
     chipHome: "Birting heimilisnotkunar",
     chipSize: "Stærð kubbanna",
@@ -217,6 +222,9 @@ export const isLocale: Translations = {
     liveGridOk: "Raforkukerfi: lifandi aflskynjari fannst.",
     liveGridMissing:
       "Raforkukerfi: enginn lifandi aflskynjari, inn-/útflutningsflögurnar haldast faldar. Bættu einum við undir Stillingar > Mælaborð > Orka > Raforkukerfi.",
+    liveGeneratorOk: "Rafstöð: lifandi aflskynjari fannst.",
+    liveGeneratorMissing:
+      "Rafstöð: enginn lifandi aflskynjari, reitur hennar og heimilisins haldast faldir. Bættu honum við uppsprettuna í Stillingar > Stjórnborð > Orka.",
     liveGridMiswired:
       "Raforkukerfi: lifandi aflskynjarinn stangast á við mælana þína (hann virðist aðeins mæla eina átt). Flögurnar haldast faldar - stilltu formerktan skynjara eða ham með tveimur skynjurum.",
     liveGridAbsent:

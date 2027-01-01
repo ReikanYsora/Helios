@@ -49,6 +49,10 @@ export function chartAccentColor(host: ChartHost, forTarget?: ChartTarget): stri
     {
         return chipSlotColor(el, host.config, 'home');
     }
+    if (target === 'generator')
+    {
+        return chipSlotColor(el, host.config, 'generator');
+    }
     if (target === 'irradiance')
     {
         return chipSlotColor(el, host.config, 'irradiance');
@@ -155,13 +159,13 @@ interface ChartLine { pts: { t: number; v: number }[]; color: string; lineOnly?:
 //flow-colour resolver, so the hover section can place a single SoC dot in the live flow colour.
 interface SocHover { banks: { t: number; v: number }[][]; flowColorAt: (aMs: number, bMs: number) => string }
 
-//Consumption chart series. Home consumption (load) per bucket: production + grid import - grid export - net battery
+//Consumption chart series. Home consumption (load) per bucket: production + generator + grid import - grid export - net battery
 //(charge-positive), clamped at 0, same formula as the live home-usage pill so chart + chip agree. The consumption
 //chip is the default chart target, and load only exists up to "now": on the D - D+2 window two thirds of the chart
 //stayed blank (issue #474). The solar forecast therefore rides along as a dashed line on the same watt axis, so the
 //future days show what the arrays are expected to cover. Omitted when no forecast is configured.
 export function buildConsumptionSeries(
-    store:         Pick<NonNullable<ChartHost['_unifiedStore']>, 'production' | 'gridImport' | 'gridExport' | 'battery' | 'forecast' | 'storeStartMs' | 'stepMs'>,
+    store:         Pick<NonNullable<ChartHost['_unifiedStore']>, 'production' | 'gridImport' | 'gridExport' | 'generator' | 'battery' | 'forecast' | 'storeStartMs' | 'stepMs'>,
     startMs:       number,
     endMsAbs:      number,
     homeColor:     string,
@@ -188,12 +192,13 @@ export function buildConsumptionSeries(
         const gi = store.gridImport[i];
         const ge = store.gridExport[i];
         const b  = store.battery[i];
+        const gn = store.generator[i];
         //Skip buckets with no measured data, so a gap reads as a gap rather than a flat 0.
-        if (p === null && gi === null && ge === null && b === null)
+        if (p === null && gi === null && ge === null && b === null && gn === null)
         {
             continue;
         }
-        cons.push({ t: tMs, v: consumptionLoad(p ?? 0, gi ?? 0, ge ?? 0, b ?? 0) });
+        cons.push({ t: tMs, v: consumptionLoad(p ?? 0, gi ?? 0, ge ?? 0, b ?? 0, gn ?? 0) });
     }
     const series: ChartLine[] = [{ pts: cons, color: homeColor }];
     if (fcAny)
@@ -318,6 +323,10 @@ function buildTargetSeriesUncached(
             ...(stackedLines(store, toPts,ed.gridStatEnergyTos, host._gridExportChangeSeriesPerEntity, (s) => energyGridColor(el, chartIsDark(host), s, 'export'))
                 ?? [{ pts: toPts(store.gridExport), color: chipSlotColor(el, host.config, 'gridExport') }]),
         ];
+    }
+    else if (target === 'generator')
+    {
+        series = [{ pts: toPts(store.generator), color: chipSlotColor(el, host.config, 'generator') }];
     }
     else if (target === 'battery')
     {

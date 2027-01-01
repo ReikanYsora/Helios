@@ -307,6 +307,8 @@ export class SceneHudController
         const showChipProduction = keeps('production') && chipVisible(cfg, 'chip-production-visible');
         const showChipGrid       = keeps('grid')       && chipVisible(cfg, 'chip-grid-visible');
         const showChipBattery    = keeps('battery')    && chipVisible(cfg, 'chip-battery-visible');
+        const showChipGenerator  = keeps('generator')  && chipVisible(cfg, 'chip-generator-visible')
+            && this.host._energyDefaults.generatorStatEnergyFroms.length > 0;
         //Irradiance chip colour (the W/m² readout above the sun); overridable, resolved through the central table.
         const irradChipColor     = chipSlotColor(this.host, cfg, 'irradiance');
         //Home chip hidden: the central pill collapses to a hollow ring sized to the same docking outline, so the
@@ -318,7 +320,7 @@ export class SceneHudController
         //does NOT hold the ring: a sun-position card (home hidden, only the sun chip) drops the ring and leaves
         //just the sun + location, e.g. a shutter/climate page keyed on the sun. Config-driven so it stays
         //stable across scrubbing.
-        const anyHomeLeaderChipVisible = showChipProduction || showChipGrid || showChipBattery
+        const anyHomeLeaderChipVisible = showChipProduction || showChipGrid || showChipBattery || showChipGenerator
             || activeGroups(this.host.config, this.host._energyDefaults).some(g => groupChipVisible(cfg, g) && keeps(groupTarget(g)));
         const showHomeElement    = !homeHidden || anyHomeLeaderChipVisible;
 
@@ -404,6 +406,11 @@ export class SceneHudController
         const gridImportDisplayUnit = gridScrubTimeMs !== null ? 'W' : this.host._gridImportUnit;
         const gridExportDisplayUnit = gridScrubTimeMs !== null ? 'W' : this.host._gridExportUnit;
 
+        //Generator: the same two readings, one direction.
+        const generatorW = gridScrubTimeMs !== null
+            ? wattsAtFromChangeSeries(this.host._generatorChangeSeries, gridScrubTimeMs)
+            : this.host._generatorValue;
+
         //Active SoC/power values for this render: historical samples in scrub mode, live state otherwise.
         const activeBatterySoc: number | null = scrubbing
             ? batterySampleAtTime(this.host._batterySocHistory, this.host._selectedTime!)
@@ -450,7 +457,7 @@ export class SceneHudController
             : '';
 
         //Home consumption chip:
-        //  used_total = from_grid + solar + from_battery - to_grid - to_battery
+        //  used_total = from_grid + solar + generator + from_battery - to_grid - to_battery
         //over the card's scrub-aware per-family values, so the chip follows the scrub.
         //Families contribute only when they have a reading; nothing wired -> chip hides. Clamped at zero
         //(a small negative is meter skew).
@@ -471,12 +478,13 @@ export class SceneHudController
         const homeLiveComplete = scrubbing || (
             (d.solarStatEnergyFroms.length === 0 || usagePvW !== null)
             && ((d.gridStatEnergyFroms.length === 0 && d.gridStatEnergyTos.length === 0) || usageGridW !== null)
-            && ((d.batteryStatEnergyFroms.length === 0 && d.batteryStatEnergyTos.length === 0) || usageBatteryW !== null));
+            && ((d.batteryStatEnergyFroms.length === 0 && d.batteryStatEnergyTos.length === 0) || usageBatteryW !== null)
+            && (d.generatorStatEnergyFroms.length === 0 || generatorW !== null));
         const homeUsageWatts = !homeLiveComplete
             ? null
-            : ((usagePvW === null && usageGridW === null && usageBatteryW === null)
+            : ((usagePvW === null && usageGridW === null && usageBatteryW === null && generatorW === null)
                 ? null
-                : Math.max(0, (usagePvW ?? 0) + (usageGridW ?? 0) - (usageBatteryW ?? 0)));
+                : Math.max(0, (usagePvW ?? 0) + Math.max(0, generatorW ?? 0) + (usageGridW ?? 0) - (usageBatteryW ?? 0)));
         const showHomeUsageChip = hasHomeCoords
             && layout !== null
             && !scrubFuture
@@ -552,6 +560,8 @@ export class SceneHudController
         //  2 groups -> left + right, grid/battery-style horizontal lead off each chip's mid-height;
         //  3 groups -> two on top (left/right) + one centred on the lower row, vertical lead;
         //  4 groups -> four-corner fan-out.
+        //A generator takes the first of these places, its bead running the other way; with four groups it is centred
+        //under them, one row lower.
         //Live value = the sum of the group's device stat_rate; colour = the group's graph colour; a number badge
         //carries the group id. Every lead's bead runs home -> chip (power leaving to the group's devices).
         const HOME_PILL_WIDTH_PX  = 96 * k;
@@ -586,54 +596,68 @@ export class SceneHudController
                 .filter(({ g, watts }) => this._groupStays(g, watts, groupMinPowerW(cfg), active === groupTarget(g)))
             : [];
         this._groupsOnShow    = new Set(activeGroupList.map(({ g }) => g));
-        const groupCount      = activeGroupList.length;
+        const showGenerator   = layout !== null && !scrubFuture && showChipGenerator && generatorW !== null;
+        const groupCount      = activeGroupList.length + (showGenerator ? 1 : 0);
+        //Place + lead per (index among the chips shown, chip). `reverse` flips the bead so it runs home -> chip even on the
+        //horizontal leads (which are geometrically built chip -> home).
+        const slotOf = (lay: ArrangedLayout, i: number, chip: PlacedChip): { anchor: { x: number; y: number }; leadPath: string; reverse: boolean } =>
+        {
+            const { home } = lay;
+            const nudge   = chipOffset(cfg, chip);
+            const at      = (x: number, y: number): { x: number; y: number } => ({ x: x + nudge.x, y: y + nudge.y });
+            //The chip's edge on the home's side.
+            const innerOf = (x: number): number => x + Math.sign(home.x - x) * GROUP_CHIP_HALF_W;
+            //Lead to a chip centred under the home: straight, unless the user moved it clear of the home's axis.
+            const centred = (y: number): { anchor: { x: number; y: number }; leadPath: string; reverse: boolean } =>
+            {
+                const anchor = at(groupCenterX, y);
+                return {
+                    anchor,
+                    leadPath: Math.abs(anchor.x - groupCenterX) < GROUP_CHIP_HALF_W
+                        ? this._buildVerticalLeadFromHome(lay, groupCenterX, anchor.y)
+                        : this._buildLPath(home.x, home.y, innerOf(anchor.x), anchor.y, true),
+                    reverse: false,
+                };
+            };
+            if (groupCount >= 4)
+            {
+                if (i === 4)
+                {
+                    //Four groups and a generator: the free column between the corners, one row lower.
+                    return centred(2 * groupRow2Y - groupRow1Y);
+                }
+                //Four-corner arrangement: slots [top-left, bottom-left, top-right, bottom-right].
+                const anchor  = at(i < 2 ? groupLeftX : groupRightX, i % 2 === 0 ? groupRow1Y : groupRow2Y);
+                //Either way round: the lead leaves the pill on the chip's side and meets the chip's inner edge.
+                const across  = Math.sign(groupRightX - groupLeftX) || 1;
+                const attachX = home.x + across * (GROUP_ATTACH_FRAC[i] - 0.5) * HOME_PILL_WIDTH_PX;
+                const attachY = home.y + (anchor.y > home.y ? 1 : -1) * HOME_PILL_HALF_HEIGHT_PX * k;
+                return { anchor, leadPath: this._buildLPath(attachX, attachY, innerOf(anchor.x), anchor.y, true), reverse: false };
+            }
+            if (groupCount === 1 || i === 2)
+            {
+                //A chip on its own, or the third of three: centred on the lower row.
+                return centred(groupRow2Y);
+            }
+            //2 or 3 chips: the first two sit left/right on the top row, with a grid/battery-style horizontal lead leaving
+            //the chip's mid-height and docking on the home pill.
+            const anchor = at(i === 0 ? groupLeftX : groupRightX, groupRow1Y);
+            return { anchor, leadPath: this._buildLPathToHome(lay, anchor.x, anchor.y), reverse: true };
+        };
+        //First place, or the fifth when four groups keep the corners.
+        const generatorFirst = showGenerator && groupCount < 5;
+        const generatorChip  = layout && showGenerator
+            ? {
+                ...slotOf(layout, generatorFirst ? 0 : 4, 'generator'),
+                watts:   Math.max(0, generatorW!),
+                color:   chipSlotColor(this.host, cfg, 'generator'),
+                beadDur: generatorW! < GROUP_BEAD_IDLE_W ? null : flowDuration(generatorW!, GROUP_BEAD_CAP_W),
+            }
+            : null;
         const groupChips = layout
             ? activeGroupList.map(({ g, watts }, i) =>
             {
-                //Slot + lead per (index within the active set, total count). `reverse` flips the bead so it runs
-                //home -> chip even on the horizontal leads (which are geometrically built chip -> home).
-                let anchor:   { x: number; y: number };
-                let leadPath: string;
-                let reverse = false;
-                const nudge   = chipOffset(cfg, `group-${g}` as PlacedChip);
-                const at      = (x: number, y: number): { x: number; y: number } => ({ x: x + nudge.x, y: y + nudge.y });
-                //The chip's edge on the home's side.
-                const innerOf = (x: number): number => x + Math.sign(layout.home.x - x) * GROUP_CHIP_HALF_W;
-                //Lead to a chip centred under the home: straight, unless the user moved it clear of the home's axis.
-                const centreLead = (a: { x: number; y: number }): string => Math.abs(a.x - groupCenterX) < GROUP_CHIP_HALF_W
-                    ? this._buildVerticalLeadFromHome(layout, groupCenterX, a.y)
-                    : this._buildLPath(layout.home.x, layout.home.y, innerOf(a.x), a.y, true);
-                if (groupCount === 1)
-                {
-                    //Single group sits on the lower row, at the same height as the centred chip of the 3-group case.
-                    anchor   = at(groupCenterX, groupRow2Y);
-                    leadPath = centreLead(anchor);
-                }
-                else if (groupCount === 4)
-                {
-                    //Four-corner arrangement: slots [top-left, bottom-left, top-right, bottom-right].
-                    const isLeft  = i < 2;
-                    anchor        = at(isLeft ? groupLeftX : groupRightX, i % 2 === 0 ? groupRow1Y : groupRow2Y);
-                    //Either way round: the lead leaves the pill on the chip's side and meets the chip's inner edge.
-                    const across  = Math.sign(groupRightX - groupLeftX) || 1;
-                    const attachX = layout.home.x + across * (GROUP_ATTACH_FRAC[i] - 0.5) * HOME_PILL_WIDTH_PX;
-                    const attachY = layout.home.y + (anchor.y > layout.home.y ? 1 : -1) * HOME_PILL_HALF_HEIGHT_PX * k;
-                    leadPath      = this._buildLPath(attachX, attachY, innerOf(anchor.x), anchor.y, true);
-                }
-                else if (i < 2)
-                {
-                    //2 or 3 groups: the first two sit left/right on the top row, with a grid/battery-style
-                    //horizontal lead leaving the chip's mid-height and docking on the home pill.
-                    anchor   = at(i === 0 ? groupLeftX : groupRightX, groupRow1Y);
-                    leadPath = this._buildLPathToHome(layout, anchor.x, anchor.y);
-                    reverse  = true;
-                }
-                else
-                {
-                    //3 groups: the third is centred below (lower row) with a vertical lead.
-                    anchor   = at(groupCenterX, groupRow2Y);
-                    leadPath = centreLead(anchor);
-                }
+                const { anchor, leadPath, reverse } = slotOf(layout, i + (generatorFirst ? 1 : 0), `group-${g}` as PlacedChip);
                 const color   = monitoringGroupColor(this.host.config, g);
                 //Group pastille glyph: the configured icon, else the group number (so groups stay distinguishable).
                 const icon    = monitoringGroupIcon(this.host.config, g);
@@ -1008,6 +1032,32 @@ export class SceneHudController
                     >
                         <ha-icon icon=${gridImporting ? chipSlotIcon(cfg, 'gridImport') : chipSlotIcon(cfg, 'gridExport')}></ha-icon>
                         <span>${formatGridValue(this.host.hass, gridImporting ? (gridImportDisplayWatts ?? 0) : (gridExportDisplayWatts ?? 0), gridImporting ? gridImportDisplayUnit : gridExportDisplayUnit, valueDec, powerU)}</span>
+                    </div>
+                ` : nothing}
+
+                <!--  Generator chip, among the groups below the home and drawn like them. Its bead runs chip -> home.  -->
+                ${hasHomeCoords && generatorChip !== null ? html`
+                    <svg class="group-leader-svg">
+                        <path class="group-leader-line" style="stroke:${generatorChip.color}" d=${generatorChip.leadPath} />
+                        ${generatorChip.beadDur !== null ? guard([generatorChip.color, generatorChip.beadDur, generatorChip.leadPath, generatorChip.reverse], () => svg`
+                            <circle class="group-leader-bead" r="3" style="fill:${generatorChip.color}">
+                                <animateMotion dur="${generatorChip.beadDur!.toFixed(2)}s" repeatCount="indefinite"
+                                               keyPoints=${generatorChip.reverse ? nothing : '1;0'} keyTimes=${generatorChip.reverse ? nothing : '0;1'}
+                                               path="${generatorChip.leadPath}" />
+                            </circle>
+                        `) : nothing}
+                    </svg>
+                    <div
+                        class="group-label ${interactive && active === 'generator' ? 'is-chart-active' : ''} ${curveOn && active === 'generator' ? 'is-curve-on' : ''}"
+                        style="transform:translate(${generatorChip.anchor.x}px,${generatorChip.anchor.y}px) translate(-50%,-50%)${chipZoom}; --group-color:${generatorChip.color}"
+                        role=${interactive ? 'button' : nothing}
+                        tabindex=${interactive ? '0' : nothing}
+                        data-target="generator"
+                        title=${this.host._energyDefaults.generatorName || nothing}
+                        @click=${interactive ? this.host.onChartTargetClick : undefined}
+                    >
+                        <ha-icon icon=${chipSlotIcon(cfg, 'generator')}></ha-icon>
+                        <span>${formatGridValue(this.host.hass, generatorChip.watts, 'W', valueDec, powerU)}</span>
                     </div>
                 ` : nothing}
 

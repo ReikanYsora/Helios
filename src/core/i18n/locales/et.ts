@@ -166,6 +166,11 @@ export const et: Translations = {
     chipIrradiance: "Kiirgustugevuse kuvamine",
     chipProduction: "Tootmise kuvamine",
     chipGrid: "Võrgu kuvamine",
+    chipGenerator: "Generaatori kuvamine",
+    generatorSource: "Generaator",
+    generatorSourceHint:
+      "Home Assistantis pole generaatori allikat, seega lisatakse generaator energia töölauale võrguallikana. Vali see siin: see saab oma kiibi ega kuulu enam võrgu näitude hulka.",
+    generatorNone: "Puudub",
     chipBattery: "Aku kuvamine",
     chipHome: "Kodu tarbimise kuvamine",
     chipSize: "Kiipide suurus",
@@ -217,6 +222,9 @@ export const et: Translations = {
     liveGridOk: "Võrk: otsevõimsuse andur tuvastatud.",
     liveGridMissing:
       "Võrk: otsevõimsuse andurit pole, impordi/ekspordi kiibid jäävad peidetuks. Lisa see menüüst Seaded > Töölauad > Energia > Elektrivõrk.",
+    liveGeneratorOk: "Generaator: otsevõimsuse andur tuvastatud.",
+    liveGeneratorMissing:
+      "Generaator: otsevõimsuse andur puudub, selle kiip ja kodu kiip jäävad peidetuks. Lisa andur sellele allikale: Seaded > Töölauad > Energia.",
     liveGridMiswired:
       "Võrk: otsevõimsuse andur läheb vastuollu sinu mõõturitega (see näib mõõtvat ainult ühte suunda). Kiibid jäävad peidetuks; seadista märgiga andur või kahe anduri režiim.",
     liveGridAbsent:

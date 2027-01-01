@@ -48,7 +48,9 @@ import
     mapShowKey,
     type MapThemeMode,
     buildingPoints,
+    generatorSource,
 } from '../core/config/helios-config';
+import { withGenerator } from '../data/sources/generator';
 import { chipOffset, DEFAULT_CHIP_SIZE_PCT, MAX_CHIP_SIZE_PCT, MAX_CUSTOM_CHIPS, MIN_CHIP_SIZE_PCT, type PlacedChip } from '../core/config/chip-options';
 import { CHIP_SLOTS, chipSlotColor, chipSlotIcon, type ChipSlot } from '../core/config/chip-appearance';
 import { defaultGroundPalette, GROUND_LAYER_KEYS, type GroundLayerKey } from '../scene/ground-render';
@@ -343,6 +345,12 @@ export class HeliosCardEditor extends LitElement
         return pickTranslations(this.hass?.language);
     }
 
+    protected willUpdate(): void
+    {
+        //The same split as the card, so the status lines and the grid guard judge what the card shows.
+        this._energyDefaults = withGenerator(this._energyDefaults, this._cfg);
+    }
+
     protected updated(): void
     {
         //Guard evaluation for the grid status line; no-op outside its preconditions / between re-arms.
@@ -478,6 +486,8 @@ export class HeliosCardEditor extends LitElement
         const solarLive    = d.solarStatRates.length > 0;
         const gridLive     = d.gridStatRates.length > 0 && !gridFlagged;
         const batteryLive  = !batteryLiveIsBucketSourced(d);
+        const generatorWired = d.generatorStatEnergyFroms.length > 0;
+        const generatorLive  = d.generatorStatRates.length > 0;
 
         //The forecast curve is drawn per solar SOURCE, from the provider attached to it in the Energy dashboard.
         //Installing Helios-Forecast is not enough and nothing else says so: the card simply draws no future, which
@@ -488,10 +498,11 @@ export class HeliosCardEditor extends LitElement
         const forecastPartial = noForecast > 0 && noForecast < solarSources;
 
         //Home consumption is derived: it needs every family the user DID configure to expose its live sensor.
-        const homeReady = (solarWired || gridWired || batteryWired)
+        const homeReady = (solarWired || gridWired || batteryWired || generatorWired)
             && (!solarWired   || solarLive)
             && (!gridWired    || gridLive)
-            && (!batteryWired || batteryLive);
+            && (!batteryWired || batteryLive)
+            && (!generatorWired || generatorLive);
 
         return html`
             <div class="live-data-panel">
@@ -511,6 +522,10 @@ export class HeliosCardEditor extends LitElement
                 ? (t.editor.liveGridOk)
                 : (t.editor.liveGridMissing)))
         : this._liveStatusLine(false, false, t.editor.liveGridAbsent)}
+
+                ${generatorWired ? this._liveStatusLine(generatorLive, false, generatorLive
+        ? (t.editor.liveGeneratorOk)
+        : (t.editor.liveGeneratorMissing)) : nothing}
 
                 ${batteryWired
         ? this._liveStatusLine(batteryLive, false, batteryLive
@@ -1179,6 +1194,7 @@ export class HeliosCardEditor extends LitElement
             ${this._renderChipBox(t.editor.chipIrradiance, 'chip-irradiance-visible', ['irradiance'])}
             ${this._renderChipBox(t.editor.chipProduction, 'chip-production-visible', ['production'], 'production')}
             ${this._renderChipBox(t.editor.chipGrid, 'chip-grid-visible', ['gridImport', 'gridExport'], 'grid')}
+            ${this._renderGeneratorSource(t)}
             ${this._renderChipBox(t.editor.chipBattery, 'chip-battery-visible', ['batteryCharge', 'batteryDischarge'], 'battery')}
             ${this._renderChipBox(t.editor.chipHome, 'chip-home-visible', ['home'])}
             ${this._renderChipBox(t.editor.chipTemperature, 'show-temperature', ['temperature'])}
@@ -1188,6 +1204,26 @@ export class HeliosCardEditor extends LitElement
             ${Array.from({ length: GROUP_COUNT }, (_v, i) => i + 1).map(g => this._renderGroupChipBox(t, g))}
             ${this._renderCustomChips(t)}
         `;
+    }
+
+    //Which grid source is a generator, then its chip once there is one. Nothing to choose from, nothing shown.
+    private _renderGeneratorSource(t: Translations): TemplateResult | typeof nothing
+    {
+        const sources = this._energyDefaults.gridSources.filter((s) => s.froms.length > 0);
+        if (sources.length === 0)
+        {
+            return nothing;
+        }
+        const options = sources.map((s) => ({
+            value: s.froms.includes(generatorSource(this._cfg)) ? generatorSource(this._cfg) : s.froms[0],
+            label: s.name || String(this.hass?.states?.[s.froms[0]]?.attributes?.friendly_name ?? s.froms[0]),
+        }));
+        return html`
+            ${this._renderSelect('generator-source', t.editor.generatorSource,
+        [{ value: 'none', label: t.editor.generatorNone }, ...options], 'none', t.editor.generatorSourceHint, 'dropdown')}
+            ${this._energyDefaults.generatorStatEnergyFroms.length > 0
+        ? this._renderChipBox(t.editor.chipGenerator, 'chip-generator-visible', ['generator'], 'generator')
+        : nothing}`;
     }
 
     //The user's own chips: one box per entity, an incomplete one included so it can be filled in.

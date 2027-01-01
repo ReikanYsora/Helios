@@ -166,6 +166,11 @@ export const cs: Translations = {
     chipIrradiance: "Zobrazení ozáření",
     chipProduction: "Zobrazení výroby",
     chipGrid: "Zobrazení sítě",
+    chipGenerator: "Zobrazení generátoru",
+    generatorSource: "Generátor",
+    generatorSourceHint:
+      "Home Assistant nemá zdroj typu generátor, proto se do panelu Energie přidává jako zdroj sítě. Vyberte ho zde: dostane vlastní čip a přestane se počítat do sítě.",
+    generatorNone: "Žádný",
     chipBattery: "Zobrazení baterie",
     chipHome: "Zobrazení spotřeby domácnosti",
     chipSize: "Velikost čipů",
@@ -217,6 +222,9 @@ export const cs: Translations = {
     liveGridOk: "Síť: senzor okamžitého výkonu nalezen.",
     liveGridMissing:
       "Síť: chybí senzor okamžitého výkonu, čipy dovozu a vývozu zůstávají skryté. Přidej ho v Nastavení > Přehledy > Energie > Síť.",
+    liveGeneratorOk: "Generátor: senzor okamžitého výkonu nalezen.",
+    liveGeneratorMissing:
+      "Generátor: chybí senzor okamžitého výkonu, jeho čip i čip domu zůstávají skryté. Přidejte jej k tomuto zdroji v Nastavení > Ovládací panely > Energie.",
     liveGridMiswired:
       "Síť: senzor okamžitého výkonu si odporuje s tvými měřiči (zdá se, že měří jen jeden směr). Čipy zůstávají skryté; nastav senzor se znaménkem nebo režim Dva senzory.",
     liveGridAbsent:

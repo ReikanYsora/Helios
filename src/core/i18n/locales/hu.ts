@@ -166,6 +166,11 @@ export const hu: Translations = {
     chipIrradiance: "Besugárzás megjelenítése",
     chipProduction: "Termelés megjelenítése",
     chipGrid: "Hálózat megjelenítése",
+    chipGenerator: "Generátor megjelenítése",
+    generatorSource: "Generátor",
+    generatorSourceHint:
+      "A Home Assistantban nincs generátorforrás, ezért a generátort hálózati forrásként kell felvenni az Energia irányítópulton. Válaszd ki itt: saját chipet kap, és nem számít többé a hálózathoz.",
+    generatorNone: "Nincs",
     chipBattery: "Akkumulátor megjelenítése",
     chipHome: "Otthoni fogyasztás megjelenítése",
     chipSize: "Chipek mérete",
@@ -217,6 +222,9 @@ export const hu: Translations = {
     liveGridOk: "Hálózat: élő teljesítményérzékelő észlelve.",
     liveGridMissing:
       "Hálózat: nincs élő teljesítményérzékelő, az importálás/exportálás chipek rejtve maradnak. Add hozzá a Beállítások > Irányítópultok > Energia > Hálózat alatt.",
+    liveGeneratorOk: "Generátor: élő teljesítményérzékelő észlelve.",
+    liveGeneratorMissing:
+      "Generátor: nincs élő teljesítményérzékelő, a chipje és az otthon chipje rejtve marad. Adj hozzá egyet ehhez a forráshoz: Beállítások > Irányítópultok > Energia.",
     liveGridMiswired:
       "Hálózat: az élő teljesítményérzékelő ellentmond a mérőidnek (úgy tűnik, csak egy irányt mér). A chipek rejtve maradnak; állíts be egy előjeles érzékelőt vagy a Két érzékelő módot.",
     liveGridAbsent:
