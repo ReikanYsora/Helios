@@ -165,6 +165,11 @@ export const hr: Translations = {
     chipIrradiance: "Prikaz ozračenja",
     chipProduction: "Prikaz proizvodnje",
     chipGrid: "Prikaz mreže",
+    chipGenerator: "Prikaz generatora",
+    generatorSource: "Generator",
+    generatorSourceHint:
+      "Home Assistant nema izvor za generator, pa se na ploču Energija dodaje kao izvor mreže. Odaberite ga ovdje: dobiva vlastiti čip i više se ne računa kao mreža.",
+    generatorNone: "Nijedan",
     chipBattery: "Prikaz baterije",
     chipHome: "Prikaz potrošnje doma",
     chipSize: "Veličina čipova",
@@ -216,6 +221,9 @@ export const hr: Translations = {
     liveGridOk: "Mreža: senzor snage uživo otkriven.",
     liveGridMissing:
       "Mreža: nema senzora snage uživo, čipovi uvoza/izvoza ostaju skriveni. Dodaj ga pod Postavke > Nadzorne ploče > Energija > Mreža.",
+    liveGeneratorOk: "Generator: senzor snage uživo otkriven.",
+    liveGeneratorMissing:
+      "Generator: nema senzora snage uživo, njegov čip i čip doma ostaju skriveni. Dodajte ga tom izvoru u Postavke > Nadzorne ploče > Energija.",
     liveGridMiswired:
       "Mreža: senzor snage uživo proturječi tvojim brojilima (čini se da mjeri samo jedan smjer). Čipovi ostaju skriveni; postavi senzor s predznakom ili način Dva senzora.",
     liveGridAbsent:

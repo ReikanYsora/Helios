@@ -166,6 +166,11 @@ export const lv: Translations = {
     chipIrradiance: "Apstarojuma attēlojums",
     chipProduction: "Ražošanas attēlojums",
     chipGrid: "Tīkla attēlojums",
+    chipGenerator: "Ģeneratora attēlojums",
+    generatorSource: "Ģenerators",
+    generatorSourceHint:
+      "Home Assistant nav ģeneratora avota, tāpēc ģeneratoru enerģijas panelī pievieno kā tīkla avotu. Izvēlieties to šeit: tas iegūst savu čipu un vairs netiek skaitīts tīklā.",
+    generatorNone: "Nav",
     chipBattery: "Akumulatora attēlojums",
     chipHome: "Mājas patēriņa attēlojums",
     chipSize: "Mikroshēmu izmērs",
@@ -217,6 +222,9 @@ export const lv: Translations = {
     liveGridOk: "Tīkls: reāllaika jaudas sensors atrasts.",
     liveGridMissing:
       "Tīkls: nav reāllaika jaudas sensora, importa/eksporta mikroshēmas paliek paslēptas. Pievieno to sadaļā Iestatījumi > Paneļi > Enerģija > Tīkls.",
+    liveGeneratorOk: "Ģenerators: reāllaika jaudas sensors atrasts.",
+    liveGeneratorMissing:
+      "Ģenerators: nav reāllaika jaudas sensora, tā čips un mājas čips paliek paslēpti. Pievienojiet to šim avotam: Iestatījumi > Informācijas paneļi > Enerģija.",
     liveGridMiswired:
       "Tīkls: reāllaika jaudas sensors ir pretrunā ar taviem skaitītājiem (šķiet, ka tas mēra tikai vienu virzienu). Mikroshēmas paliek paslēptas; konfigurē signētu sensoru vai režīmu Divi sensori.",
     liveGridAbsent:

@@ -166,6 +166,11 @@ export const pl: Translations = {
     chipIrradiance: "Wyświetlanie nasłonecznienia",
     chipProduction: "Wyświetlanie produkcji",
     chipGrid: "Wyświetlanie sieci",
+    chipGenerator: "Wyświetlanie generatora",
+    generatorSource: "Generator",
+    generatorSourceHint:
+      "Home Assistant nie ma źródła typu generator, dlatego dodaje się go w panelu Energia jako źródło sieciowe. Wybierz je tutaj: otrzyma własny chip i przestanie liczyć się jako sieć.",
+    generatorNone: "Brak",
     chipBattery: "Wyświetlanie baterii",
     chipHome: "Wyświetlanie zużycia domu",
     chipSize: "Rozmiar chipów",
@@ -217,6 +222,9 @@ export const pl: Translations = {
     liveGridOk: "Sieć: wykryto czujnik mocy na żywo.",
     liveGridMissing:
       "Sieć: brak czujnika mocy na żywo, chipy importu/eksportu pozostają ukryte. Dodaj go w Ustawienia > Panele > Energia > Sieć.",
+    liveGeneratorOk: "Generator: wykryto czujnik mocy na żywo.",
+    liveGeneratorMissing:
+      "Generator: brak czujnika mocy na żywo, jego chip i chip domu pozostają ukryte. Dodaj czujnik do tego źródła w Ustawienia > Dashboardy > Energia.",
     liveGridMiswired:
       "Sieć: czujnik mocy na żywo jest sprzeczny z Twoimi licznikami (wygląda na to, że mierzy tylko jeden kierunek). Chipy pozostają ukryte - skonfiguruj czujnik ze znakiem lub tryb Dwóch czujników.",
     liveGridAbsent:

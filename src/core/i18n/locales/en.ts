@@ -155,6 +155,11 @@ export const en: Translations = {
     chipIrradiance: "Irradiance display",
     chipProduction: "Production display",
     chipGrid: "Grid display",
+    chipGenerator: "Generator display",
+    generatorSource: "Generator",
+    generatorSourceHint:
+      "Home Assistant has no generator source, so a generator is added to the Energy dashboard as a grid source. Choose it here: it gets its own chip and leaves the grid's figures.",
+    generatorNone: "None",
     chipBattery: "Battery display",
     chipHome: "Home consumption display",
     chipTemperature: "Temperature display",
@@ -227,6 +232,9 @@ export const en: Translations = {
     liveGridOk: "Grid: live power sensor detected.",
     liveGridMissing:
       "Grid: no live power sensor, the import/export chips stay hidden. Add one under Settings > Dashboards > Energy > Grid.",
+    liveGeneratorOk: "Generator: live power sensor detected.",
+    liveGeneratorMissing:
+      "Generator: no live power sensor, its chip and the home chip stay hidden. Add one to that source under Settings > Dashboards > Energy.",
     liveGridMiswired:
       "Grid: the live power sensor contradicts your meters (it seems to measure a single direction). The chips stay hidden - configure a signed sensor or the Two sensors mode.",
     liveGridAbsent:

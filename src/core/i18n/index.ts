@@ -163,6 +163,11 @@ export interface Translations
         chipIrradiance:              string;
         chipProduction:              string;
         chipGrid:                    string;
+        //Which grid source of the Energy dashboard is a generator, and its chip.
+        chipGenerator:               string;
+        generatorSource:             string;
+        generatorSourceHint:         string;
+        generatorNone:               string;
         chipBattery:                 string;
         chipHome:                    string;
         chipTemperature:             string;
@@ -249,6 +254,8 @@ export interface Translations
         liveSolarAbsent:          string;
         liveGridOk:               string;
         liveGridMissing:          string;
+        liveGeneratorOk:          string;
+        liveGeneratorMissing:     string;
         liveGridMiswired:         string;
         liveGridAbsent:           string;
         liveBatteryOk:            string;

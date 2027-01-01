@@ -166,6 +166,11 @@ export const it: Translations = {
     chipIrradiance: "Visualizzazione irraggiamento",
     chipProduction: "Visualizzazione produzione",
     chipGrid: "Visualizzazione rete",
+    chipGenerator: "Visualizzazione generatore",
+    generatorSource: "Generatore",
+    generatorSourceHint:
+      "Home Assistant non ha una sorgente per i generatori: si aggiunge alla dashboard Energia come sorgente di rete. Sceglila qui: avrà il proprio chip e non conterà più come rete.",
+    generatorNone: "Nessuno",
     chipBattery: "Visualizzazione batteria",
     chipHome: "Visualizzazione consumo casa",
     chipSize: "Dimensione dei chip",
@@ -217,6 +222,9 @@ export const it: Translations = {
     liveGridOk: "Rete: sensore di potenza live rilevato.",
     liveGridMissing:
       "Rete: nessun sensore di potenza live, i chip import/export restano nascosti. Aggiungine uno in Impostazioni > Dashboard > Energia > Rete.",
+    liveGeneratorOk: "Generatore: sensore di potenza live rilevato.",
+    liveGeneratorMissing:
+      "Generatore: nessun sensore di potenza live, il suo chip e quello della casa restano nascosti. Aggiungine uno a quella sorgente in Impostazioni > Dashboard > Energia.",
     liveGridMiswired:
       "Rete: il sensore di potenza live contraddice i tuoi contatori (sembra misurare una sola direzione). I chip restano nascosti; configura un sensore con segno o la modalità Due sensori.",
     liveGridAbsent:

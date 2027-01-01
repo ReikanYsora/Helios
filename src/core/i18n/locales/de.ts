@@ -166,6 +166,11 @@ export const de: Translations = {
     chipIrradiance: "Anzeige der Bestrahlungsstärke",
     chipProduction: "Anzeige der Produktion",
     chipGrid: "Anzeige des Netzes",
+    chipGenerator: "Anzeige des Generators",
+    generatorSource: "Generator",
+    generatorSourceHint:
+      "Home Assistant kennt keine Generatorquelle, daher wird ein Generator im Energie-Dashboard als Netzquelle angelegt. Hier auswählen: Er erhält einen eigenen Chip und zählt nicht mehr zum Netz.",
+    generatorNone: "Keiner",
     chipBattery: "Anzeige der Batterie",
     chipHome: "Anzeige des Hausverbrauchs",
     chipSize: "Chip-Größe",
@@ -217,6 +222,9 @@ export const de: Translations = {
     liveGridOk: "Netz: Live-Leistungssensor erkannt.",
     liveGridMissing:
       "Netz: kein Live-Leistungssensor, die Bezug/Einspeisung-Chips bleiben ausgeblendet. Füge einen unter Einstellungen > Dashboards > Energie > Netz hinzu.",
+    liveGeneratorOk: "Generator: Live-Leistungssensor erkannt.",
+    liveGeneratorMissing:
+      "Generator: kein Live-Leistungssensor, sein Chip und der Haus-Chip bleiben ausgeblendet. Unter Einstellungen > Dashboards > Energie bei dieser Quelle hinzufügen.",
     liveGridMiswired:
       "Netz: der Live-Leistungssensor widerspricht deinen Zählern (er scheint nur eine Richtung zu messen). Die Chips bleiben ausgeblendet; konfiguriere einen vorzeichenbehafteten Sensor oder den Zwei-Sensoren-Modus.",
     liveGridAbsent:

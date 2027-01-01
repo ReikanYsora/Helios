@@ -12,7 +12,7 @@ function store(days: number, nowBucket: number, fc: (i: number) => number | null
     const gi   = Array.from({ length: n }, (_, i) => (i <= nowBucket ? (i < 2 ? 11000 : 200) : null));
     const ge   = Array.from({ length: n }, (_, i) => (i <= nowBucket ? 0 : null));
     const bat  = Array.from({ length: n }, (): number | null => null);
-    return { production: prod, gridImport: gi, gridExport: ge, battery: bat, forecast: Array.from({ length: n }, (_, i) => fc(i)), storeStartMs: 0, stepMs: HOUR_MS };
+    return { production: prod, gridImport: gi, gridExport: ge, generator: Array.from({ length: n }, (): number | null => null), battery: bat, forecast: Array.from({ length: n }, (_, i) => fc(i)), storeStartMs: 0, stepMs: HOUR_MS };
 }
 
 describe('buildConsumptionSeries', () =>

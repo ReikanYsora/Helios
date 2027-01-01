@@ -10,6 +10,7 @@ export interface DayTotalsHost
     readonly _costExportSeries: ChangeBucket[] | null;
     readonly _pvChangeSeries: ChangeBucket[] | null;
     readonly _gridImportChangeSeries: ChangeBucket[] | null;
+    readonly _generatorChangeSeries: ChangeBucket[] | null;
     readonly _gridExportChangeSeries: ChangeBucket[] | null;
     readonly _batteryChargeChangeSeries: ChangeBucket[] | null;
     readonly _batteryDischargeChangeSeries: ChangeBucket[] | null;
@@ -43,10 +44,12 @@ export function dayCost(host: DayTotalsHost, atMs: number): number | null
 const MIN_HOME_KWH = 0.01;
 
 //Share (0..1) of the home's use that did not come from the grid, over the day so far, the way the Energy dashboard's own
-//gauge counts it. Energy bought to fill a battery counts against the day, as it does there.
+//gauge counts it. A generator counts as bought, as it does there. Energy bought to fill a battery counts against the day, as it does there.
 export function daySelfSufficiency(host: DayTotalsHost, atMs: number): number | null
 {
-    const bought = daySum(host._gridImportChangeSeries, atMs);
+    const import_ = daySum(host._gridImportChangeSeries, atMs);
+    const fuel    = daySum(host._generatorChangeSeries, atMs);
+    const bought  = import_ === null && fuel === null ? null : (import_ ?? 0) + (fuel ?? 0);
     const solar  = daySum(host._pvChangeSeries, atMs);
     if (bought === null)
     {

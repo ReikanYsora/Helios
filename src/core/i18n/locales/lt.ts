@@ -166,6 +166,11 @@ export const lt: Translations = {
     chipIrradiance: "Apšvitos rodymas",
     chipProduction: "Gamybos rodymas",
     chipGrid: "Tinklo rodymas",
+    chipGenerator: "Generatoriaus rodymas",
+    generatorSource: "Generatorius",
+    generatorSourceHint:
+      "Home Assistant neturi generatoriaus šaltinio, todėl generatorius energijos skydelyje pridedamas kaip tinklo šaltinis. Pasirinkite jį čia: jis gaus savo lustą ir nebebus skaičiuojamas kaip tinklas.",
+    generatorNone: "Nėra",
     chipBattery: "Baterijos rodymas",
     chipHome: "Namų suvartojimo rodymas",
     chipSize: "Lustų dydis",
@@ -217,6 +222,9 @@ export const lt: Translations = {
     liveGridOk: "Tinklas: aptiktas gyvas galios jutiklis.",
     liveGridMissing:
       "Tinklas: nėra gyvo galios jutiklio, importo/eksporto lustai lieka paslėpti. Pridėk jį per Nustatymai > Skydeliai > Energija > Tinklas.",
+    liveGeneratorOk: "Generatorius: aptiktas gyvas galios jutiklis.",
+    liveGeneratorMissing:
+      "Generatorius: nėra gyvo galios jutiklio, jo ir namų lustai lieka paslėpti. Pridėkite jį šiam šaltiniui: Nustatymai > Skydeliai > Energija.",
     liveGridMiswired:
       "Tinklas: gyvas galios jutiklis prieštarauja tavo skaitikliams (atrodo, kad jis matuoja tik vieną kryptį). Lustai lieka paslėpti; sukonfigūruok ženklinį jutiklį arba Dviejų jutiklių režimą.",
     liveGridAbsent:

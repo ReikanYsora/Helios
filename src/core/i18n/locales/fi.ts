@@ -166,6 +166,11 @@ export const fi: Translations = {
     chipIrradiance: "Irradianssin näyttö",
     chipProduction: "Tuotannon näyttö",
     chipGrid: "Verkon näyttö",
+    chipGenerator: "Generaattorin näyttö",
+    generatorSource: "Generaattori",
+    generatorSourceHint:
+      "Home Assistantissa ei ole generaattorilähdettä, joten generaattori lisätään Energia-näkymään verkkolähteenä. Valitse se tästä: se saa oman sirunsa eikä enää sisälly verkon lukuihin.",
+    generatorNone: "Ei mitään",
     chipBattery: "Akun näyttö",
     chipHome: "Kodin kulutuksen näyttö",
     chipSize: "Sirujen koko",
@@ -217,6 +222,9 @@ export const fi: Translations = {
     liveGridOk: "Verkko: live-tehoanturi havaittu.",
     liveGridMissing:
       "Verkko: live-tehoanturia ei löydy, tuonti-/vientisirut pysyvät piilossa. Lisää se kohdassa Asetukset > Kojelaudat > Energia > Sähköverkko.",
+    liveGeneratorOk: "Generaattori: live-tehoanturi havaittu.",
+    liveGeneratorMissing:
+      "Generaattori: ei live-tehoanturia, sen siru ja kodin siru pysyvät piilossa. Lisää anturi lähteelle kohdassa Asetukset > Kojelaudat > Energia.",
     liveGridMiswired:
       "Verkko: live-tehoanturi on ristiriidassa mittareidesi kanssa (se näyttää mittaavan vain yhtä suuntaa). Sirut pysyvät piilossa; määritä etumerkillinen anturi tai Kaksi anturia -tila.",
     liveGridAbsent:

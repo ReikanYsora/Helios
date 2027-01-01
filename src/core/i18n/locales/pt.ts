@@ -166,6 +166,11 @@ export const pt: Translations = {
     chipIrradiance: "Apresentação da irradiância",
     chipProduction: "Apresentação da produção",
     chipGrid: "Apresentação da rede",
+    chipGenerator: "Apresentação do gerador",
+    generatorSource: "Gerador",
+    generatorSourceHint:
+      "O Home Assistant não tem uma fonte para geradores, por isso adiciona-se ao painel Energia como fonte de rede. Escolha-a aqui: terá o seu próprio chip e deixa de contar como rede.",
+    generatorNone: "Nenhum",
     chipBattery: "Apresentação da bateria",
     chipHome: "Apresentação do consumo da casa",
     chipSize: "Tamanho dos chips",
@@ -217,6 +222,9 @@ export const pt: Translations = {
     liveGridOk: "Rede: sensor de potência ao vivo detetado.",
     liveGridMissing:
       "Rede: sem sensor de potência ao vivo, os chips de importação/exportação mantêm-se ocultos. Adiciona um em Definições > Painéis > Energia > Rede.",
+    liveGeneratorOk: "Gerador: sensor de potência ao vivo detetado.",
+    liveGeneratorMissing:
+      "Gerador: sem sensor de potência ao vivo, o seu chip e o da casa ficam ocultos. Adicione um a essa fonte em Definições > Painéis > Energia.",
     liveGridMiswired:
       "Rede: o sensor de potência ao vivo contradiz os teus contadores (parece medir apenas um sentido). Os chips mantêm-se ocultos; configura um sensor com sinal ou o modo Dois sensores.",
     liveGridAbsent:

@@ -166,6 +166,11 @@ export const sv: Translations = {
     chipIrradiance: "Visning av irradians",
     chipProduction: "Visning av produktion",
     chipGrid: "Visning av elnät",
+    chipGenerator: "Visning av generator",
+    generatorSource: "Generator",
+    generatorSourceHint:
+      "Home Assistant har ingen generatorkälla, så en generator läggs till i Energi-panelen som en elnätskälla. Välj den här: den får ett eget chip och räknas inte längre till elnätet.",
+    generatorNone: "Ingen",
     chipBattery: "Visning av batteri",
     chipHome: "Visning av hemförbrukning",
     chipSize: "Chippens storlek",
@@ -217,6 +222,9 @@ export const sv: Translations = {
     liveGridOk: "Elnät: live-effektsensor upptäckt.",
     liveGridMissing:
       "Elnät: ingen live-effektsensor, import-/exportchipsen förblir dolda. Lägg till en under Inställningar > Paneler > Energi > Elnät.",
+    liveGeneratorOk: "Generator: live-effektsensor upptäckt.",
+    liveGeneratorMissing:
+      "Generator: ingen live-effektsensor, dess chip och hemmets chip förblir dolda. Lägg till en för källan under Inställningar > Kontrollpaneler > Energi.",
     liveGridMiswired:
       "Elnät: live-effektsensorn motsäger dina mätare (den verkar bara mäta en riktning). Chipsen förblir dolda; konfigurera en signerad sensor eller läget Två sensorer.",
     liveGridAbsent:

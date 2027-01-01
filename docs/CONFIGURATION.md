@@ -25,8 +25,8 @@ Helios follows the energy dashboard at 100% and **never estimates a value**:
   exception is the power of a tracked device at a past instant: it is read from
   the device's own power sensor when it has one, since a meter that reports once
   an hour cannot say what the device was drawing in between.
-* **Home consumption** is the dashboard's own balance (solar + import - export
-  - battery), computed live from the live sensors, shown once every configured
+* **Home consumption** is the dashboard's own balance (solar + generator +
+  import - export - battery), computed live from the live sensors, shown once every configured
   family has one.
 * If the grid's live sensor is detected as mis-wired (for example an
   import-only sensor configured as a signed net sensor), Helios hides the grid
@@ -180,7 +180,7 @@ Readings are normalised from the unit the entity declares, so a `°F` or `K` pro
 | `chip-size` | 70-200 % | `100` | Size of the chips, and of the room between them. On a phone or a narrow card, large sizes can overlap. |
 | `chip-border`, `chip-shadow` | boolean | `true` | Border and shadow of every chip. The selected chip keeps its halo. |
 | `chip-layout` | `default` \| `mirror-vertical` \| `mirror-horizontal` \| `mirror-both` | `default` | Mirrors the chips around the home, to suit the side you look at it from. |
-| `chip-offsets` | map | none | Moves one chip, in pixels: `production`, `grid`, `battery`, `group-1` to `group-4`, each to `[right, down]`. |
+| `chip-offsets` | map | none | Moves one chip, in pixels: `production`, `grid`, `battery`, `generator`, `group-1` to `group-4`, each to `[right, down]`. |
 | `custom-chips` | list | none | Your own chips, six at most. See below. |
 | `solar-through-battery` | boolean | `false` | For DC-coupled systems: production is drawn into the battery, and the battery feeds the home. Only the drawing changes, not the numbers. |
 | `auto-groups` | boolean | `false` | Fills the groups you have not assigned with the devices that used the most energy over the last day, one each. A device without an icon goes by the start of its name. |
@@ -189,9 +189,24 @@ Readings are normalised from the unit the entity declares, so a `°F` or `K` pro
 | `chip-production-visible` | boolean | `true` | Show / hide the production chip. |
 | `chip-grid-visible` | boolean | `true` | Show / hide the grid chip. |
 | `chip-battery-visible` | boolean | `true` | Show / hide the battery chip. |
+| `generator-source` | entity_id | none | The grid source of your Energy dashboard that is a generator. See below. |
+| `chip-generator-visible` | boolean | `true` | Show / hide the generator chip. |
 | `chip-home-visible` | boolean | `true` | Show / hide the home pill. |
 
 Each chip's colour and icon are configurable through a pair of keys, `chip-<slot>-color` and `chip-<slot>-icon` (both default to the theme colour and a sensible MDI icon). These are all exposed in the editor's chip section, so you rarely write them by hand.
+
+### A generator
+
+Home Assistant's Energy dashboard has no generator source. Add yours as a second **grid** source, with its energy meter and
+its power sensor, then name it here or pick it in the editor:
+
+```yaml
+generator-source: sensor.generator_energy   # the energy meter of that grid source
+```
+
+It gets its own chip under the home, with a bead running to the house while it delivers, and its own curve. Its energy leaves
+the grid's figures and still counts in the home's consumption. Self-sufficiency counts it like the Energy dashboard does, as
+energy that was bought.
 
 ### Your own chips
 

@@ -169,6 +169,11 @@ function fetchGridChangeSeries(host: GridHost, slot: 'import' | 'export'): void
     const ids = slot === 'import' ? ed.gridStatEnergyFroms : ed.gridStatEnergyTos;
     if (ids.length === 0)
     {
+        //The only import meter can leave the family, when the user names it a generator.
+        if (slot === 'import' && host._gridImportChangeSeries !== null)
+        {
+            host._gridImportChangeSeries = null;
+        }
         return;
     }
 
@@ -180,7 +185,8 @@ function fetchGridChangeSeries(host: GridHost, slot: 'import' | 'export'): void
     //merges its own ids.
     const endMs   = changeRefreshAnchorMs();
     const sortedUnion = [...unionChangeMeters(ed)].sort();
-    const key = `${sortedUnion.join(',')}|${startMs}|${endMs}`;
+    //Its own meters too: a source named a generator changes family without changing the union.
+    const key = `${ids.join(',')}|${sortedUnion.join(',')}|${startMs}|${endMs}`;
 
     const gate = slot === 'import' ? host._gridImportFetch : host._gridExportFetch;
     gate.run(key, () =>

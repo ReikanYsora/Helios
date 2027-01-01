@@ -166,6 +166,11 @@ export const nb: Translations = {
     chipIrradiance: "Visning av solinnstråling",
     chipProduction: "Visning av produksjon",
     chipGrid: "Visning av strømnett",
+    chipGenerator: "Visning av generator",
+    generatorSource: "Generator",
+    generatorSourceHint:
+      "Home Assistant har ingen generatorkilde, så en generator legges til i Energi-dashbordet som en strømnettkilde. Velg den her: den får sin egen chip og regnes ikke lenger med i strømnettet.",
+    generatorNone: "Ingen",
     chipBattery: "Visning av batteri",
     chipHome: "Visning av husforbruk",
     chipSize: "Størrelse på chipene",
@@ -217,6 +222,9 @@ export const nb: Translations = {
     liveGridOk: "Strømnett: live effektsensor oppdaget.",
     liveGridMissing:
       "Strømnett: ingen live effektsensor, chipene for import/eksport forblir skjult. Legg til én under Innstillinger > Dashbord > Energi > Strømnett.",
+    liveGeneratorOk: "Generator: live effektsensor oppdaget.",
+    liveGeneratorMissing:
+      "Generator: ingen live effektsensor, chipen dens og hjemmets chip forblir skjult. Legg til en for kilden under Innstillinger > Dashbord > Energi.",
     liveGridMiswired:
       "Strømnett: live effektsensoren strider mot målerne dine (den ser ut til å måle bare én retning). Chipene forblir skjult, sett opp en signert sensor eller modusen To sensorer.",
     liveGridAbsent:

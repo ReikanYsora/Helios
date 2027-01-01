@@ -69,6 +69,7 @@ import
     returnTimelineToLive
 } from './timeline/timeline';
 import { refreshGrid } from './data/sources/grid';
+import { refreshGenerator, withGenerator } from './data/sources/generator';
 import { refreshCostLive, refreshCostSeries } from './data/sources/cost';
 import { refreshDeviceConsumption, type RateBucket } from './data/sources/device-consumption';
 import { createGridGuard, type GridGuardState } from './data/sources/grid-guard';
@@ -206,6 +207,10 @@ export class HeliosCard extends LitElement
     @state() _gridExportChangeSeriesPerEntity = new Map<string, ChangeBucket[]>();
     _gridImportFetch = new KeyedFetch();
     _gridExportFetch = new KeyedFetch();
+    //The grid source the user named a generator (generator.ts): live W and recorder series. Null without one.
+    @state() _generatorValue: number | null = null;
+    @state() _generatorChangeSeries: ChangeBucket[] | null = null;
+    _generatorFetch = new KeyedFetch();
     //Mis-scope guard for the live grid sensor (grid-guard.ts). Plain field: transitions are pushed through
     //requestUpdate() by the guard itself, so no @state on the mutable object.
     _gridGuard: GridGuardState = createGridGuard();
@@ -925,6 +930,8 @@ export class HeliosCard extends LitElement
         this._gridExportChangeSeriesPerEntity = new Map();
         this._gridImportFetch.reset();
         this._gridExportFetch.reset();
+        this._generatorChangeSeries       = null;
+        this._generatorFetch.reset();
         this._gridGuard                   = createGridGuard();
         this._batteryGuard                = createBatteryGuard();
         this._batterySocHistory           = null;
@@ -1202,6 +1209,7 @@ export class HeliosCard extends LitElement
         const ids  = [
             ...d.solarStatRates, ...d.solarStatEnergyFroms,
             ...d.gridStatRates, ...d.gridStatEnergyFroms, ...d.gridStatEnergyTos,
+            ...d.generatorStatRates, ...d.generatorStatEnergyFroms,
             ...d.gridImportPrices, ...d.gridExportPrices,
             ...d.batteryStatRates, ...d.batteryStatEnergyFroms, ...d.batteryStatEnergyTos, ...d.batteryStatSocs,
             ...d.devices.flatMap((dev) => [dev.statConsumption, dev.statRate]),
@@ -1228,6 +1236,9 @@ export class HeliosCard extends LitElement
     protected willUpdate(_changedProperties: PropertyValues): void
     {
         super.willUpdate(_changedProperties);
+        //Here rather than at the fetch: the option can change without the dashboard, and a warm start brings back the
+        //wiring of the card before. Same object when there is nothing to move.
+        this._energyDefaults = withGenerator(this._energyDefaults, this.config);
         //Bind the period aggregation's hour-of-day binning to the HOME time zone (core/time/timezone.ts) before any frame
         //projects or the store rebuilds this cycle, so the "now" marker and the day/night wedges all group by the
         //home's real hour rather than the browser's. Idempotent, so it is cheap to run on every hass update.
@@ -1646,6 +1657,7 @@ export class HeliosCard extends LitElement
         refreshPv(this);
         refreshBattery(this);
         refreshGrid(this);
+        refreshGenerator(this);
         //Cost: kick the cost-statistics fetch (gated), then recompute the live rate (from those stats when loaded,
         //else a configured price x the grid live values just computed above).
         refreshCostSeries(this);
@@ -2066,7 +2078,7 @@ export class HeliosCard extends LitElement
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === 'object')
             {
-                const valid: ChartTarget[] = ['production', 'consumption', 'grid', 'battery', 'battery-soc', 'irradiance', 'temperature', 'humidity', 'cost', ...GROUP_TARGETS];
+                const valid: ChartTarget[] = ['production', 'consumption', 'grid', 'generator', 'battery', 'battery-soc', 'irradiance', 'temperature', 'humidity', 'cost', ...GROUP_TARGETS];
                 if (typeof parsed.chartTarget === 'string' && valid.includes(parsed.chartTarget as ChartTarget))
                 {
                     //A restored pick is the user's own, so it stands and is never re-resolved to the default.

@@ -166,6 +166,11 @@ export const da: Translations = {
     chipIrradiance: "Irradiansvisning",
     chipProduction: "Produktionsvisning",
     chipGrid: "Netvisning",
+    chipGenerator: "Generatorvisning",
+    generatorSource: "Generator",
+    generatorSourceHint:
+      "Home Assistant har ingen generatorkilde, så en generator tilføjes i Energi-dashboardet som en netkilde. Vælg den her: den får sin egen chip og tæller ikke længere med i nettet.",
+    generatorNone: "Ingen",
     chipBattery: "Batterivisning",
     chipHome: "Visning af hjemmets forbrug",
     chipSize: "Chippenes størrelse",
@@ -217,6 +222,9 @@ export const da: Translations = {
     liveGridOk: "Net: live-effektsensor registreret.",
     liveGridMissing:
       "Net: ingen live-effektsensor, import-/eksportchipsene forbliver skjulte. Tilføj en under Indstillinger > Dashboards > Energi > Elnet.",
+    liveGeneratorOk: "Generator: live-effektsensor registreret.",
+    liveGeneratorMissing:
+      "Generator: ingen live-effektsensor, dens chip og hjemmets chip forbliver skjult. Tilføj en til kilden under Indstillinger > Dashboards > Energi.",
     liveGridMiswired:
       "Net: live-effektsensoren modsiger dine målere (den ser ud til kun at måle én retning). Chipsene forbliver skjulte; konfigurer en signeret sensor eller tilstanden To sensorer.",
     liveGridAbsent:

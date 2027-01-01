@@ -166,6 +166,11 @@ export const nl: Translations = {
     chipIrradiance: "Instralingsweergave",
     chipProduction: "Productieweergave",
     chipGrid: "Netweergave",
+    chipGenerator: "Generatorweergave",
+    generatorSource: "Generator",
+    generatorSourceHint:
+      "Home Assistant kent geen generatorbron, dus een generator wordt als netbron aan het Energie-dashboard toegevoegd. Kies die hier: hij krijgt een eigen chip en telt niet meer mee als net.",
+    generatorNone: "Geen",
     chipBattery: "Batterijweergave",
     chipHome: "Weergave huishoudelijk verbruik",
     chipSize: "Grootte van de chips",
@@ -217,6 +222,9 @@ export const nl: Translations = {
     liveGridOk: "Net: live vermogenssensor gedetecteerd.",
     liveGridMissing:
       "Net: geen live vermogenssensor, de import-/exportchips blijven verborgen. Voeg er een toe bij Instellingen > Dashboards > Energie > Net.",
+    liveGeneratorOk: "Generator: live vermogenssensor gedetecteerd.",
+    liveGeneratorMissing:
+      "Generator: geen live vermogenssensor, de chip ervan en die van het huis blijven verborgen. Voeg er een toe aan die bron via Instellingen > Dashboards > Energie.",
     liveGridMiswired:
       "Net: de live vermogenssensor spreekt je meters tegen (hij lijkt maar één richting te meten). De chips blijven verborgen; configureer een sensor met teken of de modus Twee sensoren.",
     liveGridAbsent:

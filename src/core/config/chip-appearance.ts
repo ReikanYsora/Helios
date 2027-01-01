@@ -11,7 +11,7 @@ import { SUN_COLOR_HEX } from './constants';
 
 export type ChipSlot =
     | 'irradiance' | 'production' | 'gridImport' | 'gridExport'
-    | 'batteryCharge' | 'batteryDischarge' | 'home' | 'temperature' | 'humidity' | 'cost' | 'selfSufficiency';
+    | 'batteryCharge' | 'batteryDischarge' | 'generator' | 'home' | 'temperature' | 'humidity' | 'cost' | 'selfSufficiency';
 
 interface SlotDef
 {
@@ -37,6 +37,7 @@ export const CHIP_SLOTS: Record<ChipSlot, SlotDef> = {
     gridExport:       { colorKey: 'chip-grid-export-color',       iconKey: 'chip-grid-export-icon',       uiColorDefault: 'deep-purple', colorVar: '--energy-grid-return-color',      fallbackHex: '#8353d1',     defaultIcon: 'mdi:transmission-tower-import' },
     batteryCharge:    { colorKey: 'chip-battery-charge-color',    iconKey: 'chip-battery-charge-icon',    uiColorDefault: 'pink',        colorVar: '--energy-battery-in-color',       fallbackHex: '#f06292',     defaultIcon: 'mdi:battery-charging' },
     batteryDischarge: { colorKey: 'chip-battery-discharge-color', iconKey: 'chip-battery-discharge-icon', uiColorDefault: 'teal',        colorVar: '--energy-battery-out-color',      fallbackHex: '#4db6ac',     defaultIcon: 'mdi:battery' },
+    generator:        { colorKey: 'chip-generator-color',         iconKey: 'chip-generator-icon',         uiColorDefault: 'deep-orange', colorVar: '',                                fallbackHex: '#ff6f22',     defaultIcon: 'mdi:generator-stationary' },
     home:             { colorKey: 'chip-home-color',              iconKey: 'chip-home-icon',              uiColorDefault: 'primary',     colorVar: '--primary-color',                 fallbackHex: '#4caf50',     defaultIcon: 'mdi:home' },
     temperature:      { colorKey: 'chip-temperature-color',      iconKey: 'chip-temperature-icon',      uiColorDefault: 'red',         colorVar: '',                                fallbackHex: '#cb514d',     defaultIcon: 'mdi:thermometer' },
     humidity:         { colorKey: 'chip-humidity-color',         iconKey: 'chip-humidity-icon',         uiColorDefault: 'light-blue',  colorVar: '',                                fallbackHex: '#29b6f6',     defaultIcon: 'mdi:water-percent' },
